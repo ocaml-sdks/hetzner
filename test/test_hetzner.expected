@@ -1,0 +1,20 @@
+== Base URLs
+client default: https://api.hetzner.cloud/v1
+Servers.list: (the API's) /servers
+Server_actions.poweron: (the API's) /servers/42/actions/poweron
+Storage_boxes.list: https://api.hetzner.com/v1 /storage_boxes
+Inference_tokens.get: https://api.hetzner.com/v1 /inference_tokens/tok
+== Retries
+409 conflict: retry, delay backoff, safe true
+409 uniqueness_error: fail
+423 locked: fail
+429 with RateLimit-Reset an hour away: rate limit, delay backoff
+503: retry, delay backoff, safe false
+404: fail
+== Actions
+running: running
+success: ended
+error: failed, start_server 7: error, action_failed: Action failed
+unknown status: failed, start_server 7: paused
+read again, a server's: (the API's) /actions/7
+read again, a Storage Box's: https://api.hetzner.com/v1 /storage_boxes/actions/7

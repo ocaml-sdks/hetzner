@@ -1,0 +1,23 @@
+; Pages, retries and actions through each runner, against a local
+; stand-in for Hetzner's API (server.py): run.sh starts it and compares
+; the outputs with expected.txt. No token and no network needed.
+(library
+ (name local_check_common)
+ (modules common)
+ (wrapped false)
+ (libraries hetzner_api hetzner_actions openapi-runtime.runner))
+
+(executable
+ (name check_lwt)
+ (modules check_lwt)
+ (libraries local_check_common hetzner_api hetzner_actions hetzner_lwt openapi-lwt-curl openapi-runtime.runner lwt lwt.unix))
+
+(executable
+ (name check_eio)
+ (modules check_eio)
+ (libraries local_check_common hetzner_api hetzner_actions hetzner_eio openapi-eio openapi-runtime.runner eio eio_main))
+
+(executable
+ (name check_async)
+ (modules check_async)
+ (libraries local_check_common hetzner_api hetzner_actions hetzner_async openapi-runtime.runner async async_unix))

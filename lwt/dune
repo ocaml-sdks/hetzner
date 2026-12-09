@@ -1,0 +1,5 @@
+; Hetzner's API with openapi-lwt (a virtual library): link with openapi-lwt-curl, openapi-lwt-cohttp, or openapi-lwt-js (fetch, for js_of_ocaml / wasm_of_ocaml).
+(library
+ (name hetzner_lwt)
+ (public_name hetzner-api-lwt)
+ (libraries hetzner_api hetzner_actions openapi-runtime openapi-runtime.runner openapi-lwt lwt))

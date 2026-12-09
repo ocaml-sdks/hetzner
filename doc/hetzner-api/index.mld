@@ -1,0 +1,38 @@
+{0 hetzner-api}
+
+Bindings for Hetzner's Cloud API and Hetzner API: all 232 operations,
+generated from Hetzner's OpenAPI specifications. A function describes a
+request and decodes its response; a runner sends it:
+{{:https://ocaml-sdks.github.io/hetzner/hetzner-api-lwt/index.html}hetzner-api-lwt},
+{{:https://ocaml-sdks.github.io/hetzner/hetzner-api-eio/index.html}hetzner-api-eio} or
+{{:https://ocaml-sdks.github.io/hetzner/hetzner-api-async/index.html}hetzner-api-async}.
+
+{[
+let main () =
+  let client = Hetzner_lwt.Client.from_env () in
+  Hetzner_lwt.all client (Hetzner_api.Servers.list ())
+]}
+
+{1 Where to start}
+
+{ul
+{- {{:https://github.com/ocaml-sdks/hetzner#readme}The README}: installing,
+   listing and creating servers, waiting for actions, errors and
+   retries.}
+{- {!Hetzner_api}: the groups of operations, such as
+   {!Hetzner_api.Servers}, {!Hetzner_api.Server_actions} and
+   {!Hetzner_api.Storage_boxes}, and every schema's type.}
+{- {!Hetzner_actions}, in the library [hetzner-api.actions]: whether an
+   action has ended, and how to read it again.}}
+
+{1 The packages}
+
+{ul
+{- hetzner-api, this package: the operations and their types, with no
+   I/O.}
+{- {{:https://ocaml-sdks.github.io/hetzner/hetzner-api-lwt/index.html}hetzner-api-lwt},
+   {{:https://ocaml-sdks.github.io/hetzner/hetzner-api-eio/index.html}hetzner-api-eio} and
+   {{:https://ocaml-sdks.github.io/hetzner/hetzner-api-async/index.html}hetzner-api-async}: the runners,
+   which send them with Lwt, Eio or Async, and wait for actions.}}
+
+{!modules: Hetzner_api Hetzner_actions}

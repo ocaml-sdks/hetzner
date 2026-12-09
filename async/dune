@@ -1,0 +1,5 @@
+; Hetzner's API with openapi-async.
+(library
+ (name hetzner_async)
+ (public_name hetzner-api-async)
+ (libraries hetzner_api hetzner_actions openapi-runtime openapi-runtime.runner openapi-async async_kernel))

@@ -1,0 +1,9 @@
+list: alice bob carol dave
+  retry 1 after HTTP 429, code rate_limit_exceeded: limit of 3600 requests per hour reached (rate limited)
+limited: alice bob carol dave
+  retry 1 after HTTP 409, code conflict: another request is running on this resource
+busy: created busy
+taken: error: HTTP 409, code uniqueness_error: SSH key with the same fingerprint already exists
+poweron 1: action 101: success
+poweron 2: failed: start_server 102: error, action_failed: Action failed
+storage box 7: action 207: success

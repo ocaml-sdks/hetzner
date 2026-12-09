@@ -1,0 +1,5 @@
+; The live check, against Hetzner's API with your token (HCLOUD_TOKEN).
+; Built, not run, by `dune build`: see check.ml for what it does.
+(executable
+ (name check)
+ (libraries hetzner_api hetzner_actions hetzner_lwt openapi-lwt-curl openapi-runtime openapi-runtime.runner lwt lwt.unix))

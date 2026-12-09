@@ -1,0 +1,6 @@
+; Hetzner's front end of openapi-gen: its specifications made one
+; (prepare.ml), its profile and the library. Run by gen/gen-api.sh; not
+; installed.
+(executable
+ (name hetzner_gen)
+ (libraries openapi-gen yojson))

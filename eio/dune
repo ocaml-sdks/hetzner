@@ -1,0 +1,5 @@
+; Hetzner's API with openapi-eio.
+(library
+ (name hetzner_eio)
+ (public_name hetzner-api-eio)
+ (libraries hetzner_api hetzner_actions openapi-runtime openapi-runtime.runner openapi-eio eio))

@@ -1,0 +1,6 @@
+; Hetzner's actions, without I/O: whether one is done, and how to read
+; it again. The runners' wait uses it.
+(library
+ (name hetzner_actions)
+ (public_name hetzner-api.actions)
+ (libraries hetzner_api openapi-runtime))

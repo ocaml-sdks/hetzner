@@ -1,0 +1,7 @@
+{0 hetzner-api-eio}
+
+Send Hetzner's API operations with Eio, with the API's base URLs, token,
+pages and retry rules, and wait for actions. See {!Hetzner_eio} and the
+{{:https://github.com/ocaml-sdks/hetzner#readme}README}.
+
+{!modules: Hetzner_eio}

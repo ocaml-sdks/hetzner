@@ -1,0 +1,6 @@
+; Offline tests, without the network: where operations send their
+; requests, the retry rules, and Hetzner_actions.
+(test
+ (name test_hetzner)
+ (package hetzner-api)
+ (libraries hetzner_api hetzner_actions openapi-runtime openapi-runtime.runner jsont jsont.bytesrw))
