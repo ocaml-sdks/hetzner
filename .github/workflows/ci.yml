@@ -10,7 +10,7 @@ on:
 # openapi-gen is not released yet: pinned at a commit, bumped with the
 # code that needs it, so that its pushes do not break this build.
 env:
-  OPENAPI_GEN: git+https://github.com/ocaml-sdks/openapi-gen.git#288c99dc1d3816dd767b2e7d0606a8535e565196
+  OPENAPI_GEN: git+https://github.com/ocaml-sdks/openapi-gen.git#1742357f396c17ebd30d2b51146b6c9796d8a6d2
   PACKAGES: ./hetzner-api.opam ./hetzner-api-lwt.opam ./hetzner-api-eio.opam ./hetzner-api-async.opam
 
 jobs:
