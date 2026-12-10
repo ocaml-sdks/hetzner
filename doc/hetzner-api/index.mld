@@ -1,6 +1,6 @@
 {0 hetzner-api}
 
-Bindings for Hetzner's Cloud API and Hetzner API: all 232 operations,
+Bindings for Hetzner's Cloud API and Hetzner API: every operation,
 generated from Hetzner's OpenAPI specifications. A function describes a
 request and decodes its response; a runner sends it:
 {{:https://ocaml-sdks.github.io/hetzner/hetzner-api-lwt/index.html}hetzner-api-lwt},

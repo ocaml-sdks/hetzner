@@ -13,7 +13,7 @@ This repository lets you manage Hetzner's cloud from OCaml:
   server, returns an action that Hetzner runs in the background. The
   runners wait for it to end.
 
-That is 232 operations, generated from Hetzner's two OpenAPI
+That is every operation of both APIs, generated from Hetzner's two OpenAPI
 specifications with their documentation. One client sends them, with
 Lwt, Eio or Async, natively or, with Lwt, in JavaScript and
 WebAssembly. It follows Hetzner's pages, and retries requests as
