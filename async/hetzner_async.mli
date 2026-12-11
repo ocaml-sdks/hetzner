@@ -17,7 +17,6 @@
     [openapi-async] uses libcurl. *)
 
 open Async_kernel
-
 include Openapi_async.S
 
 (** {1 Actions} *)
