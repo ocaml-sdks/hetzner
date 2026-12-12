@@ -19,9 +19,13 @@ let () =
   step "list" (fun () -> names (H.all client (Hetzner_api.Ssh_keys.list ())));
   step "limited" (fun () ->
       names
-        (H.all ~on_retry client (Hetzner_api.Ssh_keys.list ~name:"limited" ())));
-  step "busy" (fun () -> created (H.run ~on_retry client (create "busy")));
-  step "taken" (fun () -> created (H.run ~on_retry client (create "taken")));
+        (H.all
+           (H.Client.with_ ~on_retry client)
+           (Hetzner_api.Ssh_keys.list ~name:"limited" ())));
+  step "busy" (fun () ->
+      created (H.run (H.Client.with_ ~on_retry client) (create "busy")));
+  step "taken" (fun () ->
+      created (H.run (H.Client.with_ ~on_retry client) (create "taken")));
   step "poweron 1" (fun () -> action (wait (H.run client (poweron 1L)).action));
   step "poweron 2" (fun () -> action (wait (H.run client (poweron 2L)).action));
   step "storage box 7" (fun () ->

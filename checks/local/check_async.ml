@@ -15,12 +15,16 @@ let main () =
   step "list" (fun () -> H.all client (Hetzner_api.Ssh_keys.list ()) >>| names)
   >>= fun () ->
   step "limited" (fun () ->
-      H.all ~on_retry client (Hetzner_api.Ssh_keys.list ~name:"limited" ())
+      H.all
+        (H.Client.with_ ~on_retry client)
+        (Hetzner_api.Ssh_keys.list ~name:"limited" ())
       >>| names)
   >>= fun () ->
-  step "busy" (fun () -> H.run ~on_retry client (create "busy") >>| created)
+  step "busy" (fun () ->
+      H.run (H.Client.with_ ~on_retry client) (create "busy") >>| created)
   >>= fun () ->
-  step "taken" (fun () -> H.run ~on_retry client (create "taken") >>| created)
+  step "taken" (fun () ->
+      H.run (H.Client.with_ ~on_retry client) (create "taken") >>| created)
   >>= fun () ->
   step "poweron 1" (fun () ->
       H.run client (poweron 1L) >>= fun r -> wait r.action >>| action)

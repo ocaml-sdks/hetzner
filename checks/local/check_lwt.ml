@@ -23,16 +23,19 @@ let () =
      let* () =
        step "limited" (fun () ->
            Lwt.map names
-             (H.all ~on_retry client
+             (H.all
+                (H.Client.with_ ~on_retry client)
                 (Hetzner_api.Ssh_keys.list ~name:"limited" ())))
      in
      let* () =
        step "busy" (fun () ->
-           Lwt.map created (H.run ~on_retry client (create "busy")))
+           Lwt.map created
+             (H.run (H.Client.with_ ~on_retry client) (create "busy")))
      in
      let* () =
        step "taken" (fun () ->
-           Lwt.map created (H.run ~on_retry client (create "taken")))
+           Lwt.map created
+             (H.run (H.Client.with_ ~on_retry client) (create "taken")))
      in
      let* () =
        step "poweron 1" (fun () ->

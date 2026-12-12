@@ -149,7 +149,9 @@ A request is retried twice at most:
   can be sent twice, such as reading or deleting. A request that
   creates something is not sent again, since it may have been performed.
 
-`Hetzner_lwt.Client.make` or the `~retry` of one call change that.
+`Hetzner_lwt.Client.make ~retry` changes that, and
+`Hetzner_lwt.Client.with_ ~retry` gives a copy of a client another
+retry policy for some calls.
 
 ### Storage Boxes and inference tokens
 

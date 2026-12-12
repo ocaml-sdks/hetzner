@@ -23,10 +23,6 @@ include Openapi_lwt.S
 (** {1 Actions} *)
 
 val wait :
-  ?timeout:float ->
-  ?retry:Openapi_runner.Retry.t ->
-  ?headers:(string * string) list ->
-  ?on_retry:(attempt:int -> delay:float -> Openapi_runner.error -> unit) ->
   ?deadline:float ->
   ?backoff:Openapi_runner.Poll.backoff ->
   Client.t ->
@@ -40,10 +36,6 @@ val wait :
     seconds pass first; its other arguments are [poll]'s. *)
 
 val wait_all :
-  ?timeout:float ->
-  ?retry:Openapi_runner.Retry.t ->
-  ?headers:(string * string) list ->
-  ?on_retry:(attempt:int -> delay:float -> Openapi_runner.error -> unit) ->
   ?deadline:float ->
   ?backoff:Openapi_runner.Poll.backoff ->
   Client.t ->
