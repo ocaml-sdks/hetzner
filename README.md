@@ -67,6 +67,9 @@ decodes the answer and asks for the next page until there is none.
 `hcloud` tool does. You create one in the Cloud Console, under your
 project's Security settings; it works for both APIs. Set
 `HCLOUD_LOG=debug` to see each request on stderr, without the token.
+`HCLOUD_LOG=trace` also prints the bodies of requests and responses, the
+first 4 KB of each. They hold whatever the API exchanges, secrets
+included, so use `trace` to debug, not in logs that others read.
 
 ### Creating a server, and waiting for it
 
