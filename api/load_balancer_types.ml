@@ -15,6 +15,74 @@ module Storage_box_type_prices_item_price_hourly =
 module Storage_box_type_prices_item_price_monthly =
   Schemas_ddcb8bc1.Storage_box_type_prices_item_price_monthly
 
+module List_sort_item = struct
+  type t =
+    | Id
+    | Id_asc
+    | Id_desc
+    | Name
+    | Name_asc
+    | Name_desc
+    | Max_connections
+    | Max_connections_asc
+    | Max_connections_desc
+    | Max_services
+    | Max_services_asc
+    | Max_services_desc
+    | Max_targets
+    | Max_targets_asc
+    | Max_targets_desc
+    | Max_assigned_certificates
+    | Max_assigned_certificates_asc
+    | Max_assigned_certificates_desc
+    | Other of string
+
+  let of_string = function
+    | "id" -> Id
+    | "id:asc" -> Id_asc
+    | "id:desc" -> Id_desc
+    | "name" -> Name
+    | "name:asc" -> Name_asc
+    | "name:desc" -> Name_desc
+    | "max_connections" -> Max_connections
+    | "max_connections:asc" -> Max_connections_asc
+    | "max_connections:desc" -> Max_connections_desc
+    | "max_services" -> Max_services
+    | "max_services:asc" -> Max_services_asc
+    | "max_services:desc" -> Max_services_desc
+    | "max_targets" -> Max_targets
+    | "max_targets:asc" -> Max_targets_asc
+    | "max_targets:desc" -> Max_targets_desc
+    | "max_assigned_certificates" -> Max_assigned_certificates
+    | "max_assigned_certificates:asc" -> Max_assigned_certificates_asc
+    | "max_assigned_certificates:desc" -> Max_assigned_certificates_desc
+    | s -> Other s
+
+  let to_string = function
+    | Id -> "id"
+    | Id_asc -> "id:asc"
+    | Id_desc -> "id:desc"
+    | Name -> "name"
+    | Name_asc -> "name:asc"
+    | Name_desc -> "name:desc"
+    | Max_connections -> "max_connections"
+    | Max_connections_asc -> "max_connections:asc"
+    | Max_connections_desc -> "max_connections:desc"
+    | Max_services -> "max_services"
+    | Max_services_asc -> "max_services:asc"
+    | Max_services_desc -> "max_services:desc"
+    | Max_targets -> "max_targets"
+    | Max_targets_asc -> "max_targets:asc"
+    | Max_targets_desc -> "max_targets:desc"
+    | Max_assigned_certificates -> "max_assigned_certificates"
+    | Max_assigned_certificates_asc -> "max_assigned_certificates:asc"
+    | Max_assigned_certificates_desc -> "max_assigned_certificates:desc"
+    | Other s -> s
+
+  let jsont =
+    Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string Jsont.string
+end
+
 module Get_response = struct
   type t = { load_balancer_type : Load_balancer_type.t }
 
@@ -28,12 +96,13 @@ module Get_response = struct
   let make ~load_balancer_type () = { load_balancer_type }
 end
 
-let list ?name ?page ?per_page () =
+let list ?sort ?name ?page ?per_page () =
   Openapi_runtime.make ~meth:`GET
     ~path:(Stdlib.String.concat "" [ "/load_balancer_types" ])
     ~query:
       (Stdlib.List.concat
          [
+           Openapi_runtime.Query.opt_list "sort" List_sort_item.to_string sort;
            Openapi_runtime.Query.opt "name" Stdlib.Fun.id name;
            Openapi_runtime.Query.opt "page" Stdlib.string_of_int page;
            Openapi_runtime.Query.opt "per_page" Stdlib.string_of_int per_page;
