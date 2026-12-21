@@ -184,7 +184,7 @@ end
 
 module Update_response = Get_response
 
-let list ?name ?label_selector ?sort ?page ?per_page () =
+let list ?name ?label_selector ?ip ?sort ?page ?per_page () =
   Openapi_runtime.make ~meth:`GET
     ~path:(Stdlib.String.concat "" [ "/floating_ips" ])
     ~query:
@@ -193,6 +193,7 @@ let list ?name ?label_selector ?sort ?page ?per_page () =
            Openapi_runtime.Query.opt "name" Stdlib.Fun.id name;
            Openapi_runtime.Query.opt "label_selector" Stdlib.Fun.id
              label_selector;
+           Openapi_runtime.Query.opt "ip" Stdlib.Fun.id ip;
            Openapi_runtime.Query.opt_list "sort" List_sort_item.to_string sort;
            Openapi_runtime.Query.opt "page" Stdlib.string_of_int page;
            Openapi_runtime.Query.opt "per_page" Stdlib.string_of_int per_page;
