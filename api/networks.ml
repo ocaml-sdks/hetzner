@@ -46,7 +46,10 @@ module List_sort_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Create_body_subnets_item_type = struct
@@ -65,8 +68,10 @@ module Create_body_subnets_item_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Create_body_subnets_item_type" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Create_body_subnets_item_type" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Create_body_subnets_item = struct
@@ -78,20 +83,23 @@ module Create_body_subnets_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_body_subnets_item"
-      (fun type_ ip_range network_zone vswitch_id ->
-        { type_; ip_range; network_zone; vswitch_id })
-    |> Jsont.Object.mem "type" Create_body_subnets_item_type.jsont
-         ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "ip_range" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ip_range)
-    |> Jsont.Object.mem "network_zone" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.network_zone)
-    |> Jsont.Object.mem "vswitch_id" (Jsont.option Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.vswitch_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_body_subnets_item"
+           (fun type_ ip_range network_zone vswitch_id ->
+             { type_; ip_range; network_zone; vswitch_id })
+        |> Jsont.Object.mem "type" Create_body_subnets_item_type.jsont
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "ip_range" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ip_range)
+        |> Jsont.Object.mem "network_zone"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.network_zone)
+        |> Jsont.Object.mem "vswitch_id" (Jsont.option Openapi_runtime.int64)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.vswitch_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~type_ ?ip_range ~network_zone ?vswitch_id () =
     { type_; ip_range; network_zone; vswitch_id }
@@ -101,13 +109,16 @@ module Create_body_routes_item = struct
   type t = { destination : string; gateway : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_body_routes_item" (fun destination gateway ->
-        { destination; gateway })
-    |> Jsont.Object.mem "destination" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.destination)
-    |> Jsont.Object.mem "gateway" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.gateway)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_body_routes_item"
+           (fun destination gateway -> { destination; gateway })
+        |> Jsont.Object.mem "destination"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.destination)
+        |> Jsont.Object.mem "gateway" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.gateway)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~destination ~gateway () = { destination; gateway }
 end
@@ -123,29 +134,38 @@ module Create_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_body"
-      (fun name ip_range labels subnets routes expose_routes_to_vswitch ->
-        { name; ip_range; labels; subnets; routes; expose_routes_to_vswitch })
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "ip_range" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.ip_range)
-    |> Jsont.Object.mem "labels"
-         (Jsont.option (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.mem "subnets"
-         (Jsont.option (Jsont.list Create_body_subnets_item.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.subnets)
-    |> Jsont.Object.mem "routes"
-         (Jsont.option (Jsont.list Create_body_routes_item.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.routes)
-    |> Jsont.Object.mem "expose_routes_to_vswitch" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.expose_routes_to_vswitch)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_body"
+           (fun name ip_range labels subnets routes expose_routes_to_vswitch ->
+             {
+               name;
+               ip_range;
+               labels;
+               subnets;
+               routes;
+               expose_routes_to_vswitch;
+             })
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "ip_range" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.ip_range)
+        |> Jsont.Object.mem "labels"
+             (Jsont.option (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.mem "subnets"
+             (Jsont.option (Jsont.list Create_body_subnets_item.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.subnets)
+        |> Jsont.Object.mem "routes"
+             (Jsont.option (Jsont.list Create_body_routes_item.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.routes)
+        |> Jsont.Object.mem "expose_routes_to_vswitch" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.expose_routes_to_vswitch)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~name ~ip_range ?labels ?subnets ?routes ?expose_routes_to_vswitch ()
       =
@@ -156,11 +176,13 @@ module Create_response = struct
   type t = { network : Network.t option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_response" (fun network -> { network })
-    |> Jsont.Object.mem "network" (Jsont.option Network.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.network)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_response" (fun network -> { network })
+        |> Jsont.Object.mem "network" (Jsont.option Network.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.network)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?network () = { network }
 end
@@ -175,20 +197,22 @@ module Update_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_body"
-      (fun name labels expose_routes_to_vswitch ->
-        { name; labels; expose_routes_to_vswitch })
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "labels"
-         (Jsont.option (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.mem "expose_routes_to_vswitch" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.expose_routes_to_vswitch)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_body"
+           (fun name labels expose_routes_to_vswitch ->
+             { name; labels; expose_routes_to_vswitch })
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "labels"
+             (Jsont.option (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.mem "expose_routes_to_vswitch" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.expose_routes_to_vswitch)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?name ?labels ?expose_routes_to_vswitch () =
     { name; labels; expose_routes_to_vswitch }
@@ -210,8 +234,10 @@ module List_members_item_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_members_item_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_members_item_type" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module List_members_item_status = struct
@@ -234,8 +260,10 @@ module List_members_item_status = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_members_item_status" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_members_item_status" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module List_members_item = struct
@@ -249,24 +277,27 @@ module List_members_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"List_members_item"
-      (fun type_ id ip status alias_ips subnet ->
-        { type_; id; ip; status; alias_ips; subnet })
-    |> Jsont.Object.mem "type" List_members_item_type.jsont ~enc:(fun (r : t) ->
-        r.type_)
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "ip" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.ip)
-    |> Jsont.Object.mem "status" List_members_item_status.jsont
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.mem "alias_ips"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.alias_ips)
-    |> Jsont.Object.mem "subnet" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.subnet)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"List_members_item"
+           (fun type_ id ip status alias_ips subnet ->
+             { type_; id; ip; status; alias_ips; subnet })
+        |> Jsont.Object.mem "type" List_members_item_type.jsont
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "ip" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.ip)
+        |> Jsont.Object.mem "status" List_members_item_status.jsont
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.mem "alias_ips"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.alias_ips)
+        |> Jsont.Object.mem "subnet" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.subnet)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~type_ ~id ~ip ~status ~alias_ips ~subnet () =
     { type_; id; ip; status; alias_ips; subnet }
@@ -319,8 +350,10 @@ module List_members_sort_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_members_sort_item" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_members_sort_item" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 let list ?sort ?name ?label_selector ?page ?per_page () =

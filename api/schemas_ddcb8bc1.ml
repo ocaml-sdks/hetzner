@@ -6,13 +6,15 @@ module Storage_box_type_prices_item_price_hourly = struct
   type t = { net : string; gross : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Storage_box_type_prices_item_price_hourly"
-      (fun net gross -> { net; gross })
-    |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
-    |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Storage_box_type_prices_item_price_hourly"
+           (fun net gross -> { net; gross })
+        |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
+        |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~net ~gross () = { net; gross }
 end
@@ -21,13 +23,15 @@ module Storage_box_type_prices_item_price_monthly = struct
   type t = { net : string; gross : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Storage_box_type_prices_item_price_monthly"
-      (fun net gross -> { net; gross })
-    |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
-    |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Storage_box_type_prices_item_price_monthly"
+           (fun net gross -> { net; gross })
+        |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
+        |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~net ~gross () = { net; gross }
 end

@@ -16,56 +16,60 @@ module Load_balancer_type = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Load_balancer_type"
-      (fun
-        id
-        name
-        description
-        max_connections
-        max_services
-        max_targets
-        max_assigned_certificates
-        deprecation
-        prices
-      ->
-        {
-          id;
-          name;
-          description;
-          max_connections;
-          max_services;
-          max_targets;
-          max_assigned_certificates;
-          deprecation;
-          prices;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "description" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.description)
-    |> Jsont.Object.mem "max_connections"
-         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
-         ~enc:(fun (r : t) -> r.max_connections)
-    |> Jsont.Object.mem "max_services"
-         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
-         ~enc:(fun (r : t) -> r.max_services)
-    |> Jsont.Object.mem "max_targets"
-         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
-         ~enc:(fun (r : t) -> r.max_targets)
-    |> Jsont.Object.mem "max_assigned_certificates"
-         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
-         ~enc:(fun (r : t) -> r.max_assigned_certificates)
-    |> Jsont.Object.mem "deprecation"
-         (Jsont.option Schemas_4a2f4605.Iso_deprecation.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.deprecation)
-    |> Jsont.Object.mem "prices"
-         (Openapi_runtime.lenient []
-            (Jsont.list Schemas_d43417b1.Server_type_prices_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.prices)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Load_balancer_type"
+           (fun
+             id
+             name
+             description
+             max_connections
+             max_services
+             max_targets
+             max_assigned_certificates
+             deprecation
+             prices
+           ->
+             {
+               id;
+               name;
+               description;
+               max_connections;
+               max_services;
+               max_targets;
+               max_assigned_certificates;
+               deprecation;
+               prices;
+             })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "description"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.description)
+        |> Jsont.Object.mem "max_connections"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.max_connections)
+        |> Jsont.Object.mem "max_services"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.max_services)
+        |> Jsont.Object.mem "max_targets"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.max_targets)
+        |> Jsont.Object.mem "max_assigned_certificates"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.max_assigned_certificates)
+        |> Jsont.Object.mem "deprecation"
+             (Jsont.option Schemas_4a2f4605.Iso_deprecation.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.deprecation)
+        |> Jsont.Object.mem "prices"
+             (Openapi_runtime.lenient []
+                (Jsont.list Schemas_d43417b1.Server_type_prices_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.prices)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~name ~description ~max_connections ~max_services ~max_targets
       ~max_assigned_certificates ?deprecation ~prices () =

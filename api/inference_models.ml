@@ -26,11 +26,13 @@ module Get_response = struct
   type t = { inference_model : Inference_model.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response" (fun inference_model ->
-        { inference_model })
-    |> Jsont.Object.mem "inference_model" Inference_model.jsont
-         ~enc:(fun (r : t) -> r.inference_model)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_response" (fun inference_model ->
+             { inference_model })
+        |> Jsont.Object.mem "inference_model" Inference_model.jsont
+             ~enc:(fun (r : t) -> r.inference_model)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~inference_model () = { inference_model }
 end

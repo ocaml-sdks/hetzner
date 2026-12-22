@@ -61,17 +61,21 @@ module Rrset_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Rrset_type" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Rrset_type" ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Rrset_protection = struct
   type t = { change : bool }
 
   let jsont =
-    Jsont.Object.map ~kind:"Rrset_protection" (fun change -> { change })
-    |> Jsont.Object.mem "change" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.change)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Rrset_protection" (fun change -> { change })
+        |> Jsont.Object.mem "change" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.change)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~change () = { change }
 end
@@ -89,31 +93,35 @@ module Rrset = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Rrset"
-      (fun id name type_ ttl labels protection records zone ->
-        { id; name; type_; ttl; labels; protection; records; zone })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "type" Rrset_type.jsont ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "ttl" (Jsont.option Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.ttl)
-    |> Jsont.Object.mem "labels"
-         (Openapi_runtime.lenient Openapi_runtime.String_map.empty
-            (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Openapi_runtime.String_map.empty
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.mem "protection" Rrset_protection.jsont ~enc:(fun (r : t) ->
-        r.protection)
-    |> Jsont.Object.mem "records"
-         (Openapi_runtime.lenient [] (Jsont.list Schemas_c939a96b.Record.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.records)
-    |> Jsont.Object.mem "zone"
-         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
-         ~enc:(fun (r : t) -> r.zone)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Rrset"
+           (fun id name type_ ttl labels protection records zone ->
+             { id; name; type_; ttl; labels; protection; records; zone })
+        |> Jsont.Object.mem "id" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "type" Rrset_type.jsont ~enc:(fun (r : t) ->
+            r.type_)
+        |> Jsont.Object.mem "ttl" (Jsont.option Openapi_runtime.int64)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.ttl)
+        |> Jsont.Object.mem "labels"
+             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
+                (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Openapi_runtime.String_map.empty
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.mem "protection" Rrset_protection.jsont
+             ~enc:(fun (r : t) -> r.protection)
+        |> Jsont.Object.mem "records"
+             (Openapi_runtime.lenient []
+                (Jsont.list Schemas_c939a96b.Record.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.records)
+        |> Jsont.Object.mem "zone"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.zone)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~name ~type_ ?ttl ~labels ~protection ~records ~zone () =
     { id; name; type_; ttl; labels; protection; records; zone }

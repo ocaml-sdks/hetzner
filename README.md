@@ -24,11 +24,13 @@ The generator, the runtime and the runners are a separate project,
 
 ## Getting started
 
-The packages are not released yet. Pin them from this repository and
-from openapi-gen:
+The packages are not released yet. Pin them from this repository, from
+openapi-gen, and from navette, whose `navette-kit` openapi-gen's runtime
+uses:
 
 <!-- $MDX skip -->
 ```sh
+opam pin add -n navette-kit.0.1 git+https://github.com/ocaml-sdks/navette.git
 opam pin add -n git+https://github.com/ocaml-sdks/openapi-gen.git
 opam pin add -n git+https://github.com/ocaml-sdks/hetzner.git
 opam install hetzner-api-lwt openapi-lwt-curl
@@ -193,7 +195,7 @@ let eio_servers () =
 | `hetzner-api` | The operations and their types, with no I/O; `hetzner-api.actions`, which says whether an action has ended and how to read it again |
 | `hetzner-api-lwt` | The runner for Lwt: link `openapi-lwt-curl` or `openapi-lwt-cohttp` natively, or `openapi-lwt-js` in JavaScript |
 | `hetzner-api-eio` | The runner for Eio (OCaml 5.1 or later) |
-| `hetzner-api-async` | The runner for Async (OCaml 5.1 or later) |
+| `hetzner-api-async` | The runner for Async (OCaml 5.1 or later): link `openapi-async-curl` |
 
 ## Working on the bindings
 

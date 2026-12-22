@@ -33,17 +33,22 @@ module List_sort_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Get_response = struct
   type t = { location : Location.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response" (fun location -> { location })
-    |> Jsont.Object.mem "location" Location.jsont ~enc:(fun (r : t) ->
-        r.location)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_response" (fun location -> { location })
+        |> Jsont.Object.mem "location" Location.jsont ~enc:(fun (r : t) ->
+            r.location)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~location () = { location }
 end

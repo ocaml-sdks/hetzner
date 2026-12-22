@@ -84,7 +84,10 @@ module List_sort_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Create_body = struct
@@ -96,23 +99,25 @@ module Create_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_body"
-      (fun name labels inference_token_type cost_cap ->
-        { name; labels; inference_token_type; cost_cap })
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "labels"
-         (Jsont.option (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.mem "inference_token_type"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.inference_token_type)
-    |> Jsont.Object.mem "cost_cap"
-         (Jsont.option Inference_token_cost_cap_request.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.cost_cap)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_body"
+           (fun name labels inference_token_type cost_cap ->
+             { name; labels; inference_token_type; cost_cap })
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "labels"
+             (Jsont.option (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.mem "inference_token_type"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.inference_token_type)
+        |> Jsont.Object.mem "cost_cap"
+             (Jsont.option Inference_token_cost_cap_request.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.cost_cap)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~name ?labels ~inference_token_type ?cost_cap () =
     { name; labels; inference_token_type; cost_cap }
@@ -122,13 +127,15 @@ module Create_response = struct
   type t = { inference_token : Inference_token.t; key : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_response" (fun inference_token key ->
-        { inference_token; key })
-    |> Jsont.Object.mem "inference_token" Inference_token.jsont
-         ~enc:(fun (r : t) -> r.inference_token)
-    |> Jsont.Object.mem "key" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.key)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_response" (fun inference_token key ->
+             { inference_token; key })
+        |> Jsont.Object.mem "inference_token" Inference_token.jsont
+             ~enc:(fun (r : t) -> r.inference_token)
+        |> Jsont.Object.mem "key" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.key)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~inference_token ~key () = { inference_token; key }
 end
@@ -141,20 +148,22 @@ module Update_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_body" (fun name labels cost_cap ->
-        { name; labels; cost_cap })
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "labels"
-         (Jsont.option (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.mem "cost_cap"
-         (Jsont.option Inference_token_cost_cap_request.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.cost_cap)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_body" (fun name labels cost_cap ->
+             { name; labels; cost_cap })
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "labels"
+             (Jsont.option (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.mem "cost_cap"
+             (Jsont.option Inference_token_cost_cap_request.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.cost_cap)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?name ?labels ?cost_cap () = { name; labels; cost_cap }
 end
@@ -163,17 +172,19 @@ module List_models_item_deprecation = struct
   type t = { unavailable_after : Ptime.t option; announced : Ptime.t option }
 
   let jsont =
-    Jsont.Object.map ~kind:"List_models_item_deprecation"
-      (fun unavailable_after announced -> { unavailable_after; announced })
-    |> Jsont.Object.mem "unavailable_after"
-         (Openapi_runtime.optional Openapi_runtime.date_time)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.unavailable_after)
-    |> Jsont.Object.mem "announced"
-         (Openapi_runtime.optional Openapi_runtime.date_time)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.announced)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"List_models_item_deprecation"
+           (fun unavailable_after announced -> { unavailable_after; announced })
+        |> Jsont.Object.mem "unavailable_after"
+             (Openapi_runtime.optional Openapi_runtime.date_time)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.unavailable_after)
+        |> Jsont.Object.mem "announced"
+             (Openapi_runtime.optional Openapi_runtime.date_time)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.announced)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?unavailable_after ?announced () = { unavailable_after; announced }
 end
@@ -185,13 +196,15 @@ module List_models_item_usages = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"List_models_item_usages" (fun unbatched batched ->
-        { unbatched; batched })
-    |> Jsont.Object.mem "unbatched" Inference_token_model_usages.jsont
-         ~enc:(fun (r : t) -> r.unbatched)
-    |> Jsont.Object.mem "batched" Inference_token_model_usages.jsont
-         ~enc:(fun (r : t) -> r.batched)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"List_models_item_usages"
+           (fun unbatched batched -> { unbatched; batched })
+        |> Jsont.Object.mem "unbatched" Inference_token_model_usages.jsont
+             ~enc:(fun (r : t) -> r.unbatched)
+        |> Jsont.Object.mem "batched" Inference_token_model_usages.jsont
+             ~enc:(fun (r : t) -> r.batched)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~unbatched ~batched () = { unbatched; batched }
 end
@@ -212,59 +225,64 @@ module List_models_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"List_models_item"
-      (fun
-        name
-        description
-        category
-        quantization
-        parameter_size
-        context_size
-        tasks
-        icon
-        deprecation
-        request_limit
-        usages
-      ->
-        {
-          name;
-          description;
-          category;
-          quantization;
-          parameter_size;
-          context_size;
-          tasks;
-          icon;
-          deprecation;
-          request_limit;
-          usages;
-        })
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "description" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.description)
-    |> Jsont.Object.mem "category" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.category)
-    |> Jsont.Object.mem "quantization" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.quantization)
-    |> Jsont.Object.mem "parameter_size" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.parameter_size)
-    |> Jsont.Object.mem "context_size" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.context_size)
-    |> Jsont.Object.mem "tasks"
-         (Jsont.option (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None
-         ~enc:(fun (r : t) -> r.tasks)
-    |> Jsont.Object.mem "icon" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.icon)
-    |> Jsont.Object.mem "deprecation"
-         (Jsont.option List_models_item_deprecation.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.deprecation)
-    |> Jsont.Object.mem "request_limit" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.request_limit)
-    |> Jsont.Object.mem "usages" List_models_item_usages.jsont
-         ~enc:(fun (r : t) -> r.usages)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"List_models_item"
+           (fun
+             name
+             description
+             category
+             quantization
+             parameter_size
+             context_size
+             tasks
+             icon
+             deprecation
+             request_limit
+             usages
+           ->
+             {
+               name;
+               description;
+               category;
+               quantization;
+               parameter_size;
+               context_size;
+               tasks;
+               icon;
+               deprecation;
+               request_limit;
+               usages;
+             })
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "description"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.description)
+        |> Jsont.Object.mem "category" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.category)
+        |> Jsont.Object.mem "quantization" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.quantization)
+        |> Jsont.Object.mem "parameter_size" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
+               r.parameter_size)
+        |> Jsont.Object.mem "context_size" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.context_size)
+        |> Jsont.Object.mem "tasks"
+             (Jsont.option (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None
+             ~enc:(fun (r : t) -> r.tasks)
+        |> Jsont.Object.mem "icon" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.icon)
+        |> Jsont.Object.mem "deprecation"
+             (Jsont.option List_models_item_deprecation.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.deprecation)
+        |> Jsont.Object.mem "request_limit"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.request_limit)
+        |> Jsont.Object.mem "usages" List_models_item_usages.jsont
+             ~enc:(fun (r : t) -> r.usages)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~name ~description ?category ?quantization ?parameter_size
       ?context_size ?tasks ?icon ?deprecation ~request_limit ~usages () =

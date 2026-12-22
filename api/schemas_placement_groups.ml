@@ -6,11 +6,14 @@ module Placement_group_response = struct
   type t = { placement_group : Schemas_0f409f5a.Placement_group.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Placement_group_response" (fun placement_group ->
-        { placement_group })
-    |> Jsont.Object.mem "placement_group" Schemas_0f409f5a.Placement_group.jsont
-         ~enc:(fun (r : t) -> r.placement_group)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Placement_group_response"
+           (fun placement_group -> { placement_group })
+        |> Jsont.Object.mem "placement_group"
+             Schemas_0f409f5a.Placement_group.jsont ~enc:(fun (r : t) ->
+               r.placement_group)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~placement_group () = { placement_group }
 end

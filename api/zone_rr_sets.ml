@@ -71,7 +71,9 @@ module Rr_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Rr_type" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Rr_type" ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module List_sort_item = struct
@@ -112,7 +114,10 @@ module List_sort_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Create_body = struct
@@ -125,23 +130,27 @@ module Create_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_body" (fun name type_ ttl records labels ->
-        { name; type_; ttl; records; labels })
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "type" Rr_type.jsont ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "ttl" (Openapi_runtime.nullable Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ttl)
-    |> Jsont.Object.mem "records"
-         (Openapi_runtime.lenient [] (Jsont.list Record.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.records)
-    |> Jsont.Object.mem "labels"
-         (Jsont.option (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_body"
+           (fun name type_ ttl records labels ->
+             { name; type_; ttl; records; labels })
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "type" Rr_type.jsont ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "ttl"
+             (Openapi_runtime.nullable Openapi_runtime.int64)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ttl)
+        |> Jsont.Object.mem "records"
+             (Openapi_runtime.lenient [] (Jsont.list Record.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.records)
+        |> Jsont.Object.mem "labels"
+             (Jsont.option (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~name ~type_ ?ttl ~records ?labels () =
     {
@@ -157,11 +166,13 @@ module Create_response = struct
   type t = { rrset : Rrset.t; action : Action.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_response" (fun rrset action ->
-        { rrset; action })
-    |> Jsont.Object.mem "rrset" Rrset.jsont ~enc:(fun (r : t) -> r.rrset)
-    |> Jsont.Object.mem "action" Action.jsont ~enc:(fun (r : t) -> r.action)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_response" (fun rrset action ->
+             { rrset; action })
+        |> Jsont.Object.mem "rrset" Rrset.jsont ~enc:(fun (r : t) -> r.rrset)
+        |> Jsont.Object.mem "action" Action.jsont ~enc:(fun (r : t) -> r.action)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~rrset ~action () = { rrset; action }
 end
@@ -170,9 +181,11 @@ module Get_response = struct
   type t = { rrset : Rrset.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response" (fun rrset -> { rrset })
-    |> Jsont.Object.mem "rrset" Rrset.jsont ~enc:(fun (r : t) -> r.rrset)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_response" (fun rrset -> { rrset })
+        |> Jsont.Object.mem "rrset" Rrset.jsont ~enc:(fun (r : t) -> r.rrset)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~rrset () = { rrset }
 end
@@ -181,12 +194,14 @@ module Update_body = struct
   type t = { labels : string Openapi_runtime.String_map.t option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_body" (fun labels -> { labels })
-    |> Jsont.Object.mem "labels"
-         (Jsont.option (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_body" (fun labels -> { labels })
+        |> Jsont.Object.mem "labels"
+             (Jsont.option (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?labels () = { labels }
 end

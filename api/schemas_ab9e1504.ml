@@ -16,7 +16,9 @@ module Iso_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Iso_type" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Iso_type" ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Iso_architecture = struct
@@ -26,8 +28,10 @@ module Iso_architecture = struct
   let to_string = function X86 -> "x86" | Arm -> "arm" | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Iso_architecture" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Iso_architecture" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Iso = struct
@@ -41,23 +45,27 @@ module Iso = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Iso"
-      (fun id name description type_ deprecation architecture ->
-        { id; name; description; type_; deprecation; architecture })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "description" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.description)
-    |> Jsont.Object.mem "type" (Jsont.option Iso_type.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "deprecation"
-         (Jsont.option Schemas_4a2f4605.Iso_deprecation.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.deprecation)
-    |> Jsont.Object.mem "architecture" (Jsont.option Iso_architecture.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.architecture)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Iso"
+           (fun id name description type_ deprecation architecture ->
+             { id; name; description; type_; deprecation; architecture })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "description"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.description)
+        |> Jsont.Object.mem "type" (Jsont.option Iso_type.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "deprecation"
+             (Jsont.option Schemas_4a2f4605.Iso_deprecation.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.deprecation)
+        |> Jsont.Object.mem "architecture" (Jsont.option Iso_architecture.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.architecture)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ?name ~description ?type_ ?deprecation ?architecture () =
     { id; name; description; type_; deprecation; architecture }

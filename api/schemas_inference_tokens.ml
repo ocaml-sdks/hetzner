@@ -6,10 +6,12 @@ module Inference_token_cost_cap = struct
   type t = { net : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Inference_token_cost_cap" (fun net -> { net })
-    |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Inference_token_cost_cap" (fun net -> { net })
+        |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~net () = { net }
 end
@@ -18,13 +20,15 @@ module Inference_token_usage = struct
   type t = { net : string; gross : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Inference_token_usage" (fun net gross ->
-        { net; gross })
-    |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
-    |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Inference_token_usage" (fun net gross ->
+             { net; gross })
+        |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
+        |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~net ~gross () = { net; gross }
 end
@@ -41,38 +45,50 @@ module Inference_token = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Inference_token"
-      (fun name labels inference_token_type key_prefix cost_cap usage created ->
-        {
-          name;
-          labels;
-          inference_token_type;
-          key_prefix;
-          cost_cap;
-          usage;
-          created;
-        })
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "labels"
-         (Openapi_runtime.lenient Openapi_runtime.String_map.empty
-            (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Openapi_runtime.String_map.empty
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.mem "inference_token_type"
-         Schemas_dff093eb.Inference_token_type.jsont ~enc:(fun (r : t) ->
-           r.inference_token_type)
-    |> Jsont.Object.mem "key_prefix" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.key_prefix)
-    |> Jsont.Object.mem "cost_cap" (Jsont.option Inference_token_cost_cap.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.cost_cap)
-    |> Jsont.Object.mem "usage" Inference_token_usage.jsont ~enc:(fun (r : t) ->
-        r.usage)
-    |> Jsont.Object.mem "created"
-         (Openapi_runtime.optional Openapi_runtime.date_time)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.created)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Inference_token"
+           (fun
+             name
+             labels
+             inference_token_type
+             key_prefix
+             cost_cap
+             usage
+             created
+           ->
+             {
+               name;
+               labels;
+               inference_token_type;
+               key_prefix;
+               cost_cap;
+               usage;
+               created;
+             })
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "labels"
+             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
+                (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Openapi_runtime.String_map.empty
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.mem "inference_token_type"
+             Schemas_dff093eb.Inference_token_type.jsont ~enc:(fun (r : t) ->
+               r.inference_token_type)
+        |> Jsont.Object.mem "key_prefix"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.key_prefix)
+        |> Jsont.Object.mem "cost_cap"
+             (Jsont.option Inference_token_cost_cap.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.cost_cap)
+        |> Jsont.Object.mem "usage" Inference_token_usage.jsont
+             ~enc:(fun (r : t) -> r.usage)
+        |> Jsont.Object.mem "created"
+             (Openapi_runtime.optional Openapi_runtime.date_time)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.created)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~name ~labels ~inference_token_type ~key_prefix ?cost_cap ~usage
       ?created () =
@@ -83,11 +99,13 @@ module Inference_token_cost_cap_request = struct
   type t = { net : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Inference_token_cost_cap_request" (fun net ->
-        { net })
-    |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Inference_token_cost_cap_request" (fun net ->
+             { net })
+        |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~net () = { net }
 end
@@ -96,13 +114,15 @@ module Inference_token_model_usages_hours_usage = struct
   type t = { net : string; gross : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Inference_token_model_usages_hours_usage"
-      (fun net gross -> { net; gross })
-    |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
-    |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Inference_token_model_usages_hours_usage"
+           (fun net gross -> { net; gross })
+        |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
+        |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~net ~gross () = { net; gross }
 end
@@ -114,13 +134,16 @@ module Inference_token_model_usages_input = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Inference_token_model_usages_input"
-      (fun amount usage -> { amount; usage })
-    |> Jsont.Object.mem "amount" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.amount)
-    |> Jsont.Object.mem "usage" Inference_token_model_usages_hours_usage.jsont
-         ~enc:(fun (r : t) -> r.usage)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Inference_token_model_usages_input"
+           (fun amount usage -> { amount; usage })
+        |> Jsont.Object.mem "amount" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.amount)
+        |> Jsont.Object.mem "usage"
+             Inference_token_model_usages_hours_usage.jsont ~enc:(fun (r : t) ->
+               r.usage)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~amount ~usage () = { amount; usage }
 end
@@ -132,13 +155,16 @@ module Inference_token_model_usages_cached = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Inference_token_model_usages_cached"
-      (fun amount usage -> { amount; usage })
-    |> Jsont.Object.mem "amount" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.amount)
-    |> Jsont.Object.mem "usage" Inference_token_model_usages_hours_usage.jsont
-         ~enc:(fun (r : t) -> r.usage)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Inference_token_model_usages_cached"
+           (fun amount usage -> { amount; usage })
+        |> Jsont.Object.mem "amount" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.amount)
+        |> Jsont.Object.mem "usage"
+             Inference_token_model_usages_hours_usage.jsont ~enc:(fun (r : t) ->
+               r.usage)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~amount ~usage () = { amount; usage }
 end
@@ -150,13 +176,16 @@ module Inference_token_model_usages_output = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Inference_token_model_usages_output"
-      (fun amount usage -> { amount; usage })
-    |> Jsont.Object.mem "amount" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.amount)
-    |> Jsont.Object.mem "usage" Inference_token_model_usages_hours_usage.jsont
-         ~enc:(fun (r : t) -> r.usage)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Inference_token_model_usages_output"
+           (fun amount usage -> { amount; usage })
+        |> Jsont.Object.mem "amount" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.amount)
+        |> Jsont.Object.mem "usage"
+             Inference_token_model_usages_hours_usage.jsont ~enc:(fun (r : t) ->
+               r.usage)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~amount ~usage () = { amount; usage }
 end
@@ -168,13 +197,16 @@ module Inference_token_model_usages_hours = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Inference_token_model_usages_hours"
-      (fun amount usage -> { amount; usage })
-    |> Jsont.Object.mem "amount" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.amount)
-    |> Jsont.Object.mem "usage" Inference_token_model_usages_hours_usage.jsont
-         ~enc:(fun (r : t) -> r.usage)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Inference_token_model_usages_hours"
+           (fun amount usage -> { amount; usage })
+        |> Jsont.Object.mem "amount" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.amount)
+        |> Jsont.Object.mem "usage"
+             Inference_token_model_usages_hours_usage.jsont ~enc:(fun (r : t) ->
+               r.usage)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~amount ~usage () = { amount; usage }
 end
@@ -188,21 +220,23 @@ module Inference_token_model_usages = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Inference_token_model_usages"
-      (fun input cached output hours -> { input; cached; output; hours })
-    |> Jsont.Object.mem "input"
-         (Jsont.option Inference_token_model_usages_input.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.input)
-    |> Jsont.Object.mem "cached"
-         (Jsont.option Inference_token_model_usages_cached.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.cached)
-    |> Jsont.Object.mem "output"
-         (Jsont.option Inference_token_model_usages_output.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.output)
-    |> Jsont.Object.mem "hours"
-         (Jsont.option Inference_token_model_usages_hours.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.hours)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Inference_token_model_usages"
+           (fun input cached output hours -> { input; cached; output; hours })
+        |> Jsont.Object.mem "input"
+             (Jsont.option Inference_token_model_usages_input.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.input)
+        |> Jsont.Object.mem "cached"
+             (Jsont.option Inference_token_model_usages_cached.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.cached)
+        |> Jsont.Object.mem "output"
+             (Jsont.option Inference_token_model_usages_output.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.output)
+        |> Jsont.Object.mem "hours"
+             (Jsont.option Inference_token_model_usages_hours.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.hours)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?input ?cached ?output ?hours () = { input; cached; output; hours }
 end
@@ -211,11 +245,13 @@ module Inference_token_response = struct
   type t = { inference_token : Inference_token.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Inference_token_response" (fun inference_token ->
-        { inference_token })
-    |> Jsont.Object.mem "inference_token" Inference_token.jsont
-         ~enc:(fun (r : t) -> r.inference_token)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Inference_token_response"
+           (fun inference_token -> { inference_token })
+        |> Jsont.Object.mem "inference_token" Inference_token.jsont
+             ~enc:(fun (r : t) -> r.inference_token)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~inference_token () = { inference_token }
 end

@@ -68,7 +68,10 @@ module List_sort_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module List_status_item = struct
@@ -87,8 +90,10 @@ module List_status_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_status_item" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_status_item" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Add_service_body_protocol = struct
@@ -107,8 +112,10 @@ module Add_service_body_protocol = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Add_service_body_protocol" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Add_service_body_protocol" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Add_service_body_health_check_protocol = struct
@@ -118,8 +125,10 @@ module Add_service_body_health_check_protocol = struct
   let to_string = function Tcp -> "tcp" | Http -> "http" | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Add_service_body_health_check_protocol" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Add_service_body_health_check_protocol" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Add_service_body_health_check_http = struct
@@ -132,26 +141,28 @@ module Add_service_body_health_check_http = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Add_service_body_health_check_http"
-      (fun domain path response status_codes tls ->
-        { domain; path; response; status_codes; tls })
-    |> Jsont.Object.mem "domain" (Openapi_runtime.nullable Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.domain)
-    |> Jsont.Object.mem "path" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.path)
-    |> Jsont.Object.mem "response" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.response)
-    |> Jsont.Object.mem "status_codes"
-         (Jsont.option (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.status_codes)
-    |> Jsont.Object.mem "tls" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.tls)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Add_service_body_health_check_http"
+           (fun domain path response status_codes tls ->
+             { domain; path; response; status_codes; tls })
+        |> Jsont.Object.mem "domain" (Openapi_runtime.nullable Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.domain)
+        |> Jsont.Object.mem "path" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.path)
+        |> Jsont.Object.mem "response" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.response)
+        |> Jsont.Object.mem "status_codes"
+             (Jsont.option (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.status_codes)
+        |> Jsont.Object.mem "tls" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.tls)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?domain ?path ?response ?status_codes ?tls () =
     {
@@ -174,24 +185,27 @@ module Add_service_body_health_check = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Add_service_body_health_check"
-      (fun protocol port interval timeout retries http ->
-        { protocol; port; interval; timeout; retries; http })
-    |> Jsont.Object.mem "protocol" Add_service_body_health_check_protocol.jsont
-         ~enc:(fun (r : t) -> r.protocol)
-    |> Jsont.Object.mem "port" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.port)
-    |> Jsont.Object.mem "interval" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.interval)
-    |> Jsont.Object.mem "timeout" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.timeout)
-    |> Jsont.Object.mem "retries" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.retries)
-    |> Jsont.Object.mem "http"
-         (Jsont.option Add_service_body_health_check_http.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.http)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Add_service_body_health_check"
+           (fun protocol port interval timeout retries http ->
+             { protocol; port; interval; timeout; retries; http })
+        |> Jsont.Object.mem "protocol"
+             Add_service_body_health_check_protocol.jsont ~enc:(fun (r : t) ->
+               r.protocol)
+        |> Jsont.Object.mem "port" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.port)
+        |> Jsont.Object.mem "interval" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.interval)
+        |> Jsont.Object.mem "timeout" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.timeout)
+        |> Jsont.Object.mem "retries" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.retries)
+        |> Jsont.Object.mem "http"
+             (Jsont.option Add_service_body_health_check_http.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.http)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~protocol ~port ~interval ~timeout ~retries ?http () =
     { protocol; port; interval; timeout; retries; http }
@@ -208,43 +222,45 @@ module Add_service_body_http = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Add_service_body_http"
-      (fun
-        cookie_name
-        cookie_lifetime
-        timeout_idle
-        certificates
-        redirect_http
-        sticky_sessions
-      ->
-        {
-          cookie_name;
-          cookie_lifetime;
-          timeout_idle;
-          certificates;
-          redirect_http;
-          sticky_sessions;
-        })
-    |> Jsont.Object.mem "cookie_name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.cookie_name)
-    |> Jsont.Object.mem "cookie_lifetime" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.cookie_lifetime)
-    |> Jsont.Object.mem "timeout_idle" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.timeout_idle)
-    |> Jsont.Object.mem "certificates"
-         (Jsont.option (Jsont.list Openapi_runtime.int64))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.certificates)
-    |> Jsont.Object.mem "redirect_http" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.redirect_http)
-    |> Jsont.Object.mem "sticky_sessions" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.sticky_sessions)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Add_service_body_http"
+           (fun
+             cookie_name
+             cookie_lifetime
+             timeout_idle
+             certificates
+             redirect_http
+             sticky_sessions
+           ->
+             {
+               cookie_name;
+               cookie_lifetime;
+               timeout_idle;
+               certificates;
+               redirect_http;
+               sticky_sessions;
+             })
+        |> Jsont.Object.mem "cookie_name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.cookie_name)
+        |> Jsont.Object.mem "cookie_lifetime" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.cookie_lifetime)
+        |> Jsont.Object.mem "timeout_idle" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.timeout_idle)
+        |> Jsont.Object.mem "certificates"
+             (Jsont.option (Jsont.list Openapi_runtime.int64))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.certificates)
+        |> Jsont.Object.mem "redirect_http" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.redirect_http)
+        |> Jsont.Object.mem "sticky_sessions" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.sticky_sessions)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?cookie_name ?cookie_lifetime ?timeout_idle ?certificates
       ?redirect_http ?sticky_sessions () =
@@ -269,32 +285,41 @@ module Add_service_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Add_service_body"
-      (fun
-        protocol listen_port destination_port proxyprotocol health_check http ->
-        {
-          protocol;
-          listen_port;
-          destination_port;
-          proxyprotocol;
-          health_check;
-          http;
-        })
-    |> Jsont.Object.mem "protocol" Add_service_body_protocol.jsont
-         ~enc:(fun (r : t) -> r.protocol)
-    |> Jsont.Object.mem "listen_port" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.listen_port)
-    |> Jsont.Object.mem "destination_port" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.destination_port)
-    |> Jsont.Object.mem "proxyprotocol"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.proxyprotocol)
-    |> Jsont.Object.mem "health_check" Add_service_body_health_check.jsont
-         ~enc:(fun (r : t) -> r.health_check)
-    |> Jsont.Object.mem "http" (Jsont.option Add_service_body_http.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.http)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Add_service_body"
+           (fun
+             protocol
+             listen_port
+             destination_port
+             proxyprotocol
+             health_check
+             http
+           ->
+             {
+               protocol;
+               listen_port;
+               destination_port;
+               proxyprotocol;
+               health_check;
+               http;
+             })
+        |> Jsont.Object.mem "protocol" Add_service_body_protocol.jsont
+             ~enc:(fun (r : t) -> r.protocol)
+        |> Jsont.Object.mem "listen_port" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.listen_port)
+        |> Jsont.Object.mem "destination_port"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.destination_port)
+        |> Jsont.Object.mem "proxyprotocol"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.proxyprotocol)
+        |> Jsont.Object.mem "health_check" Add_service_body_health_check.jsont
+             ~enc:(fun (r : t) -> r.health_check)
+        |> Jsont.Object.mem "http" (Jsont.option Add_service_body_http.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.http)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~protocol ~listen_port ~destination_port ~proxyprotocol ~health_check
       ?http () =
@@ -324,21 +349,27 @@ module Add_target_body_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Add_target_body_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Add_target_body_type" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Add_target_body_server = struct
   type t = { id : int64; ip : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Add_target_body_server" (fun id ip -> { id; ip })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "ip" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ip)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Add_target_body_server" (fun id ip ->
+             { id; ip })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "ip" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ip)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ?ip () = { id; ip }
 end
@@ -353,25 +384,27 @@ module Add_target_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Add_target_body"
-      (fun type_ server label_selector ip use_private_ip ->
-        { type_; server; label_selector; ip; use_private_ip })
-    |> Jsont.Object.mem "type" Add_target_body_type.jsont ~enc:(fun (r : t) ->
-        r.type_)
-    |> Jsont.Object.mem "server" (Jsont.option Add_target_body_server.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.server)
-    |> Jsont.Object.mem "label_selector"
-         (Jsont.option Load_balancer_target_label_selector.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.label_selector)
-    |> Jsont.Object.mem "ip" (Jsont.option Load_balancer_target_ip.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ip)
-    |> Jsont.Object.mem "use_private_ip" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.use_private_ip)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Add_target_body"
+           (fun type_ server label_selector ip use_private_ip ->
+             { type_; server; label_selector; ip; use_private_ip })
+        |> Jsont.Object.mem "type" Add_target_body_type.jsont
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "server" (Jsont.option Add_target_body_server.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.server)
+        |> Jsont.Object.mem "label_selector"
+             (Jsont.option Load_balancer_target_label_selector.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.label_selector)
+        |> Jsont.Object.mem "ip" (Jsont.option Load_balancer_target_ip.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ip)
+        |> Jsont.Object.mem "use_private_ip" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.use_private_ip)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~type_ ?server ?label_selector ?ip ?use_private_ip () =
     { type_; server; label_selector; ip; use_private_ip }
@@ -381,18 +414,20 @@ module Attach_to_network_body = struct
   type t = { network : int64; ip : string option; ip_range : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Attach_to_network_body" (fun network ip ip_range ->
-        { network; ip; ip_range })
-    |> Jsont.Object.mem "network"
-         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
-         ~enc:(fun (r : t) -> r.network)
-    |> Jsont.Object.mem "ip" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ip)
-    |> Jsont.Object.mem "ip_range" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ip_range)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Attach_to_network_body"
+           (fun network ip ip_range -> { network; ip; ip_range })
+        |> Jsont.Object.mem "network"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.network)
+        |> Jsont.Object.mem "ip" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ip)
+        |> Jsont.Object.mem "ip_range" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ip_range)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~network ?ip ?ip_range () = { network; ip; ip_range }
 end
@@ -411,18 +446,22 @@ module Change_algorithm_body_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Change_algorithm_body_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Change_algorithm_body_type" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Change_algorithm_body = struct
   type t = { type_ : Change_algorithm_body_type.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Change_algorithm_body" (fun type_ -> { type_ })
-    |> Jsont.Object.mem "type" Change_algorithm_body_type.jsont
-         ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Change_algorithm_body" (fun type_ -> { type_ })
+        |> Jsont.Object.mem "type" Change_algorithm_body_type.jsont
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~type_ () = { type_ }
 end
@@ -431,13 +470,15 @@ module Change_dns_ptr_body = struct
   type t = { ip : string; dns_ptr : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Change_dns_ptr_body" (fun ip dns_ptr ->
-        { ip; dns_ptr })
-    |> Jsont.Object.mem "ip" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.ip)
-    |> Jsont.Object.mem "dns_ptr" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.dns_ptr)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Change_dns_ptr_body" (fun ip dns_ptr ->
+             { ip; dns_ptr })
+        |> Jsont.Object.mem "ip" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.ip)
+        |> Jsont.Object.mem "dns_ptr" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.dns_ptr)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~ip ?dns_ptr () = { ip; dns_ptr }
 end
@@ -446,11 +487,14 @@ module Change_protection_body = struct
   type t = { delete : bool option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Change_protection_body" (fun delete -> { delete })
-    |> Jsont.Object.mem "delete" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.delete)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Change_protection_body" (fun delete ->
+             { delete })
+        |> Jsont.Object.mem "delete" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.delete)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?delete () = { delete }
 end
@@ -459,12 +503,14 @@ module Change_type_body = struct
   type t = { load_balancer_type : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Change_type_body" (fun load_balancer_type ->
-        { load_balancer_type })
-    |> Jsont.Object.mem "load_balancer_type"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.load_balancer_type)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Change_type_body" (fun load_balancer_type ->
+             { load_balancer_type })
+        |> Jsont.Object.mem "load_balancer_type"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.load_balancer_type)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~load_balancer_type () = { load_balancer_type }
 end
@@ -473,11 +519,13 @@ module Delete_service_body = struct
   type t = { listen_port : int }
 
   let jsont =
-    Jsont.Object.map ~kind:"Delete_service_body" (fun listen_port ->
-        { listen_port })
-    |> Jsont.Object.mem "listen_port" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.listen_port)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Delete_service_body" (fun listen_port ->
+             { listen_port })
+        |> Jsont.Object.mem "listen_port" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.listen_port)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~listen_port () = { listen_port }
 end
@@ -486,12 +534,14 @@ module Detach_from_network_body = struct
   type t = { network : int64 }
 
   let jsont =
-    Jsont.Object.map ~kind:"Detach_from_network_body" (fun network ->
-        { network })
-    |> Jsont.Object.mem "network"
-         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
-         ~enc:(fun (r : t) -> r.network)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Detach_from_network_body" (fun network ->
+             { network })
+        |> Jsont.Object.mem "network"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.network)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~network () = { network }
 end
@@ -505,22 +555,24 @@ module Remove_target_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Remove_target_body"
-      (fun type_ server label_selector ip ->
-        { type_; server; label_selector; ip })
-    |> Jsont.Object.mem "type" Add_target_body_type.jsont ~enc:(fun (r : t) ->
-        r.type_)
-    |> Jsont.Object.mem "server" (Jsont.option Add_target_body_server.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.server)
-    |> Jsont.Object.mem "label_selector"
-         (Jsont.option Load_balancer_target_label_selector.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.label_selector)
-    |> Jsont.Object.mem "ip" (Jsont.option Load_balancer_target_ip.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ip)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Remove_target_body"
+           (fun type_ server label_selector ip ->
+             { type_; server; label_selector; ip })
+        |> Jsont.Object.mem "type" Add_target_body_type.jsont
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "server" (Jsont.option Add_target_body_server.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.server)
+        |> Jsont.Object.mem "label_selector"
+             (Jsont.option Load_balancer_target_label_selector.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.label_selector)
+        |> Jsont.Object.mem "ip" (Jsont.option Load_balancer_target_ip.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ip)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~type_ ?server ?label_selector ?ip () =
     { type_; server; label_selector; ip }
@@ -537,24 +589,27 @@ module Update_service_body_health_check = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_service_body_health_check"
-      (fun protocol port interval timeout retries http ->
-        { protocol; port; interval; timeout; retries; http })
-    |> Jsont.Object.mem "protocol" Add_service_body_health_check_protocol.jsont
-         ~enc:(fun (r : t) -> r.protocol)
-    |> Jsont.Object.mem "port" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.port)
-    |> Jsont.Object.mem "interval" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.interval)
-    |> Jsont.Object.mem "timeout" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.timeout)
-    |> Jsont.Object.mem "retries" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.retries)
-    |> Jsont.Object.mem "http"
-         (Jsont.option Add_service_body_health_check_http.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.http)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_service_body_health_check"
+           (fun protocol port interval timeout retries http ->
+             { protocol; port; interval; timeout; retries; http })
+        |> Jsont.Object.mem "protocol"
+             Add_service_body_health_check_protocol.jsont ~enc:(fun (r : t) ->
+               r.protocol)
+        |> Jsont.Object.mem "port" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.port)
+        |> Jsont.Object.mem "interval" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.interval)
+        |> Jsont.Object.mem "timeout" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.timeout)
+        |> Jsont.Object.mem "retries" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.retries)
+        |> Jsont.Object.mem "http"
+             (Jsont.option Add_service_body_health_check_http.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.http)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~protocol ~port ~interval ~timeout ~retries ?http () =
     { protocol; port; interval; timeout; retries; http }
@@ -571,43 +626,45 @@ module Update_service_body_http = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_service_body_http"
-      (fun
-        cookie_name
-        cookie_lifetime
-        timeout_idle
-        certificates
-        redirect_http
-        sticky_sessions
-      ->
-        {
-          cookie_name;
-          cookie_lifetime;
-          timeout_idle;
-          certificates;
-          redirect_http;
-          sticky_sessions;
-        })
-    |> Jsont.Object.mem "cookie_name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.cookie_name)
-    |> Jsont.Object.mem "cookie_lifetime" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.cookie_lifetime)
-    |> Jsont.Object.mem "timeout_idle" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.timeout_idle)
-    |> Jsont.Object.mem "certificates"
-         (Jsont.option (Jsont.list Openapi_runtime.int64))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.certificates)
-    |> Jsont.Object.mem "redirect_http" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.redirect_http)
-    |> Jsont.Object.mem "sticky_sessions" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.sticky_sessions)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_service_body_http"
+           (fun
+             cookie_name
+             cookie_lifetime
+             timeout_idle
+             certificates
+             redirect_http
+             sticky_sessions
+           ->
+             {
+               cookie_name;
+               cookie_lifetime;
+               timeout_idle;
+               certificates;
+               redirect_http;
+               sticky_sessions;
+             })
+        |> Jsont.Object.mem "cookie_name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.cookie_name)
+        |> Jsont.Object.mem "cookie_lifetime" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.cookie_lifetime)
+        |> Jsont.Object.mem "timeout_idle" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.timeout_idle)
+        |> Jsont.Object.mem "certificates"
+             (Jsont.option (Jsont.list Openapi_runtime.int64))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.certificates)
+        |> Jsont.Object.mem "redirect_http" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.redirect_http)
+        |> Jsont.Object.mem "sticky_sessions" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.sticky_sessions)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?cookie_name ?cookie_lifetime ?timeout_idle ?certificates
       ?redirect_http ?sticky_sessions () =
@@ -632,37 +689,45 @@ module Update_service_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_service_body"
-      (fun
-        protocol listen_port destination_port proxyprotocol health_check http ->
-        {
-          protocol;
-          listen_port;
-          destination_port;
-          proxyprotocol;
-          health_check;
-          http;
-        })
-    |> Jsont.Object.mem "protocol"
-         (Jsont.option Add_service_body_protocol.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.protocol)
-    |> Jsont.Object.mem "listen_port" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.listen_port)
-    |> Jsont.Object.mem "destination_port" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.destination_port)
-    |> Jsont.Object.mem "proxyprotocol" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.proxyprotocol)
-    |> Jsont.Object.mem "health_check"
-         (Jsont.option Update_service_body_health_check.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.health_check)
-    |> Jsont.Object.mem "http" (Jsont.option Update_service_body_http.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.http)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_service_body"
+           (fun
+             protocol
+             listen_port
+             destination_port
+             proxyprotocol
+             health_check
+             http
+           ->
+             {
+               protocol;
+               listen_port;
+               destination_port;
+               proxyprotocol;
+               health_check;
+               http;
+             })
+        |> Jsont.Object.mem "protocol"
+             (Jsont.option Add_service_body_protocol.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.protocol)
+        |> Jsont.Object.mem "listen_port" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.listen_port)
+        |> Jsont.Object.mem "destination_port" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.destination_port)
+        |> Jsont.Object.mem "proxyprotocol" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.proxyprotocol)
+        |> Jsont.Object.mem "health_check"
+             (Jsont.option Update_service_body_health_check.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.health_check)
+        |> Jsont.Object.mem "http" (Jsont.option Update_service_body_http.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.http)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?protocol ~listen_port ?destination_port ?proxyprotocol ?health_check
       ?http () =

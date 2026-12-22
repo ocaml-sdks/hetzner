@@ -6,11 +6,13 @@ module Load_balancer_target_label_selector = struct
   type t = { selector : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Load_balancer_target_label_selector"
-      (fun selector -> { selector })
-    |> Jsont.Object.mem "selector" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.selector)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Load_balancer_target_label_selector"
+           (fun selector -> { selector })
+        |> Jsont.Object.mem "selector" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.selector)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~selector () = { selector }
 end
@@ -19,10 +21,12 @@ module Load_balancer_target_ip = struct
   type t = { ip : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Load_balancer_target_ip" (fun ip -> { ip })
-    |> Jsont.Object.mem "ip" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.ip)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Load_balancer_target_ip" (fun ip -> { ip })
+        |> Jsont.Object.mem "ip" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.ip)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~ip () = { ip }
 end

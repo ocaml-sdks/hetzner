@@ -16,21 +16,25 @@ module Inference_token_type_kind = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Inference_token_type_kind" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Inference_token_type_kind" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Inference_token_type_prices_hourly = struct
   type t = { net : string; gross : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Inference_token_type_prices_hourly"
-      (fun net gross -> { net; gross })
-    |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
-    |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Inference_token_type_prices_hourly"
+           (fun net gross -> { net; gross })
+        |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
+        |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~net ~gross () = { net; gross }
 end
@@ -39,13 +43,15 @@ module Inference_token_type_prices_monthly = struct
   type t = { net : string; gross : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Inference_token_type_prices_monthly"
-      (fun net gross -> { net; gross })
-    |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
-    |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Inference_token_type_prices_monthly"
+           (fun net gross -> { net; gross })
+        |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
+        |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~net ~gross () = { net; gross }
 end
@@ -57,13 +63,15 @@ module Inference_token_type_prices = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Inference_token_type_prices" (fun hourly monthly ->
-        { hourly; monthly })
-    |> Jsont.Object.mem "hourly" Inference_token_type_prices_hourly.jsont
-         ~enc:(fun (r : t) -> r.hourly)
-    |> Jsont.Object.mem "monthly" Inference_token_type_prices_monthly.jsont
-         ~enc:(fun (r : t) -> r.monthly)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Inference_token_type_prices"
+           (fun hourly monthly -> { hourly; monthly })
+        |> Jsont.Object.mem "hourly" Inference_token_type_prices_hourly.jsont
+             ~enc:(fun (r : t) -> r.hourly)
+        |> Jsont.Object.mem "monthly" Inference_token_type_prices_monthly.jsont
+             ~enc:(fun (r : t) -> r.monthly)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~hourly ~monthly () = { hourly; monthly }
 end
@@ -79,24 +87,28 @@ module Inference_token_type = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Inference_token_type"
-      (fun name kind description available deprecation prices ->
-        { name; kind; description; available; deprecation; prices })
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "kind" Inference_token_type_kind.jsont
-         ~enc:(fun (r : t) -> r.kind)
-    |> Jsont.Object.mem "description" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.description)
-    |> Jsont.Object.mem "available" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.available)
-    |> Jsont.Object.mem "deprecation"
-         (Jsont.option Schemas_4a2f4605.Iso_deprecation.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.deprecation)
-    |> Jsont.Object.mem "prices"
-         (Jsont.option Inference_token_type_prices.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.prices)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Inference_token_type"
+           (fun name kind description available deprecation prices ->
+             { name; kind; description; available; deprecation; prices })
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "kind" Inference_token_type_kind.jsont
+             ~enc:(fun (r : t) -> r.kind)
+        |> Jsont.Object.mem "description"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.description)
+        |> Jsont.Object.mem "available"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.available)
+        |> Jsont.Object.mem "deprecation"
+             (Jsont.option Schemas_4a2f4605.Iso_deprecation.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.deprecation)
+        |> Jsont.Object.mem "prices"
+             (Jsont.option Inference_token_type_prices.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.prices)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~name ~kind ~description ~available ?deprecation ?prices () =
     { name; kind; description; available; deprecation; prices }

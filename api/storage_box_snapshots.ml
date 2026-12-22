@@ -14,12 +14,14 @@ module List_response = struct
   type t = { snapshots : Snapshot.t list }
 
   let jsont =
-    Jsont.Object.map ~kind:"List_response" (fun snapshots -> { snapshots })
-    |> Jsont.Object.mem "snapshots"
-         (Openapi_runtime.lenient [] (Jsont.list Snapshot.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.snapshots)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"List_response" (fun snapshots -> { snapshots })
+        |> Jsont.Object.mem "snapshots"
+             (Openapi_runtime.lenient [] (Jsont.list Snapshot.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.snapshots)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~snapshots () = { snapshots }
 end
@@ -62,7 +64,10 @@ module List_sort_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Create_body = struct
@@ -72,16 +77,18 @@ module Create_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_body" (fun description labels ->
-        { description; labels })
-    |> Jsont.Object.mem "description" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.description)
-    |> Jsont.Object.mem "labels"
-         (Jsont.option (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_body" (fun description labels ->
+             { description; labels })
+        |> Jsont.Object.mem "description" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.description)
+        |> Jsont.Object.mem "labels"
+             (Jsont.option (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?description ?labels () = { description; labels }
 end
@@ -90,14 +97,17 @@ module Create_response_snapshot = struct
   type t = { id : int64; storage_box : int64 }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_response_snapshot" (fun id storage_box ->
-        { id; storage_box })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "storage_box"
-         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
-         ~enc:(fun (r : t) -> r.storage_box)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_response_snapshot"
+           (fun id storage_box -> { id; storage_box })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "storage_box"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.storage_box)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~storage_box () = { id; storage_box }
 end
@@ -106,12 +116,14 @@ module Create_response = struct
   type t = { snapshot : Create_response_snapshot.t; action : Action.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_response" (fun snapshot action ->
-        { snapshot; action })
-    |> Jsont.Object.mem "snapshot" Create_response_snapshot.jsont
-         ~enc:(fun (r : t) -> r.snapshot)
-    |> Jsont.Object.mem "action" Action.jsont ~enc:(fun (r : t) -> r.action)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_response" (fun snapshot action ->
+             { snapshot; action })
+        |> Jsont.Object.mem "snapshot" Create_response_snapshot.jsont
+             ~enc:(fun (r : t) -> r.snapshot)
+        |> Jsont.Object.mem "action" Action.jsont ~enc:(fun (r : t) -> r.action)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~snapshot ~action () = { snapshot; action }
 end
@@ -120,10 +132,12 @@ module Get_response = struct
   type t = { snapshot : Snapshot.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response" (fun snapshot -> { snapshot })
-    |> Jsont.Object.mem "snapshot" Snapshot.jsont ~enc:(fun (r : t) ->
-        r.snapshot)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_response" (fun snapshot -> { snapshot })
+        |> Jsont.Object.mem "snapshot" Snapshot.jsont ~enc:(fun (r : t) ->
+            r.snapshot)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~snapshot () = { snapshot }
 end
@@ -135,16 +149,18 @@ module Update_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_body" (fun description labels ->
-        { description; labels })
-    |> Jsont.Object.mem "description" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.description)
-    |> Jsont.Object.mem "labels"
-         (Jsont.option (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_body" (fun description labels ->
+             { description; labels })
+        |> Jsont.Object.mem "description" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.description)
+        |> Jsont.Object.mem "labels"
+             (Jsont.option (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?description ?labels () = { description; labels }
 end

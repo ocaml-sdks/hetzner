@@ -13,27 +13,37 @@ module Rule_response = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Rule_response"
-      (fun description direction source_ips destination_ips protocol port ->
-        { description; direction; source_ips; destination_ips; protocol; port })
-    |> Jsont.Object.mem "description" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.description)
-    |> Jsont.Object.mem "direction" Schemas_220f1b71.Rule_direction.jsont
-         ~enc:(fun (r : t) -> r.direction)
-    |> Jsont.Object.mem "source_ips"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.source_ips)
-    |> Jsont.Object.mem "destination_ips"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.destination_ips)
-    |> Jsont.Object.mem "protocol" Schemas_220f1b71.Rule_protocol.jsont
-         ~enc:(fun (r : t) -> r.protocol)
-    |> Jsont.Object.mem "port" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.port)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Rule_response"
+           (fun
+             description direction source_ips destination_ips protocol port ->
+             {
+               description;
+               direction;
+               source_ips;
+               destination_ips;
+               protocol;
+               port;
+             })
+        |> Jsont.Object.mem "description" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.description)
+        |> Jsont.Object.mem "direction" Schemas_220f1b71.Rule_direction.jsont
+             ~enc:(fun (r : t) -> r.direction)
+        |> Jsont.Object.mem "source_ips"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.source_ips)
+        |> Jsont.Object.mem "destination_ips"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.destination_ips)
+        |> Jsont.Object.mem "protocol" Schemas_220f1b71.Rule_protocol.jsont
+             ~enc:(fun (r : t) -> r.protocol)
+        |> Jsont.Object.mem "port" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.port)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?description ~direction ~source_ips ~destination_ips ~protocol ?port
       () =
@@ -54,18 +64,24 @@ module Firewall_applied_to_item_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Firewall_applied_to_item_type" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Firewall_applied_to_item_type" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Firewall_applied_to_item_server = struct
   type t = { id : int64 }
 
   let jsont =
-    Jsont.Object.map ~kind:"Firewall_applied_to_item_server" (fun id -> { id })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Firewall_applied_to_item_server" (fun id ->
+             { id })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id () = { id }
 end
@@ -77,16 +93,19 @@ module Firewall_applied_to_item_applied_to_resources_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Firewall_applied_to_item_applied_to_resources_item"
-      (fun type_ server -> { type_; server })
-    |> Jsont.Object.mem "type" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "server"
-         (Jsont.option Firewall_applied_to_item_server.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.server)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Firewall_applied_to_item_applied_to_resources_item"
+           (fun type_ server -> { type_; server })
+        |> Jsont.Object.mem "type" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "server"
+             (Jsont.option Firewall_applied_to_item_server.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.server)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?type_ ?server () = { type_; server }
 end
@@ -101,25 +120,29 @@ module Firewall_applied_to_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Firewall_applied_to_item"
-      (fun type_ server label_selector applied_to_resources ->
-        { type_; server; label_selector; applied_to_resources })
-    |> Jsont.Object.mem "type" Firewall_applied_to_item_type.jsont
-         ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "server"
-         (Jsont.option Firewall_applied_to_item_server.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.server)
-    |> Jsont.Object.mem "label_selector"
-         (Jsont.option Schemas_220f1b71.Firewall_resource_label_selector.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.label_selector)
-    |> Jsont.Object.mem "applied_to_resources"
-         (Jsont.option
-            (Jsont.list Firewall_applied_to_item_applied_to_resources_item.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.applied_to_resources)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Firewall_applied_to_item"
+           (fun type_ server label_selector applied_to_resources ->
+             { type_; server; label_selector; applied_to_resources })
+        |> Jsont.Object.mem "type" Firewall_applied_to_item_type.jsont
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "server"
+             (Jsont.option Firewall_applied_to_item_server.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.server)
+        |> Jsont.Object.mem "label_selector"
+             (Jsont.option
+                Schemas_220f1b71.Firewall_resource_label_selector.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.label_selector)
+        |> Jsont.Object.mem "applied_to_resources"
+             (Jsont.option
+                (Jsont.list
+                   Firewall_applied_to_item_applied_to_resources_item.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.applied_to_resources)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~type_ ?server ?label_selector ?applied_to_resources () =
     { type_; server; label_selector; applied_to_resources }
@@ -136,31 +159,34 @@ module Firewall = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Firewall"
-      (fun id name labels created rules applied_to ->
-        { id; name; labels; created; rules; applied_to })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "labels"
-         (Jsont.option (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.mem "created"
-         (Openapi_runtime.optional Openapi_runtime.date_time)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.created)
-    |> Jsont.Object.mem "rules"
-         (Openapi_runtime.lenient [] (Jsont.list Rule_response.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.rules)
-    |> Jsont.Object.mem "applied_to"
-         (Openapi_runtime.lenient []
-            (Jsont.list Firewall_applied_to_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.applied_to)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Firewall"
+           (fun id name labels created rules applied_to ->
+             { id; name; labels; created; rules; applied_to })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "labels"
+             (Jsont.option (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.mem "created"
+             (Openapi_runtime.optional Openapi_runtime.date_time)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.created)
+        |> Jsont.Object.mem "rules"
+             (Openapi_runtime.lenient [] (Jsont.list Rule_response.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.rules)
+        |> Jsont.Object.mem "applied_to"
+             (Openapi_runtime.lenient []
+                (Jsont.list Firewall_applied_to_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.applied_to)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~name ?labels ?created ~rules ~applied_to () =
     { id; name; labels; created; rules; applied_to }

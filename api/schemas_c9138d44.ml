@@ -16,8 +16,10 @@ module Server_type_storage_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Server_type_storage_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Server_type_storage_type" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Server_type_cpu_type = struct
@@ -34,8 +36,10 @@ module Server_type_cpu_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Server_type_cpu_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Server_type_cpu_type" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Server_type_architecture = struct
@@ -45,25 +49,29 @@ module Server_type_architecture = struct
   let to_string = function X86 -> "x86" | Arm -> "arm" | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Server_type_architecture" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Server_type_architecture" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Server_type_deprecation = struct
   type t = { unavailable_after : Ptime.t option; announced : Ptime.t option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Server_type_deprecation"
-      (fun unavailable_after announced -> { unavailable_after; announced })
-    |> Jsont.Object.mem "unavailable_after"
-         (Openapi_runtime.optional Openapi_runtime.date_time)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.unavailable_after)
-    |> Jsont.Object.mem "announced"
-         (Openapi_runtime.optional Openapi_runtime.date_time)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.announced)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Server_type_deprecation"
+           (fun unavailable_after announced -> { unavailable_after; announced })
+        |> Jsont.Object.mem "unavailable_after"
+             (Openapi_runtime.optional Openapi_runtime.date_time)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.unavailable_after)
+        |> Jsont.Object.mem "announced"
+             (Openapi_runtime.optional Openapi_runtime.date_time)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.announced)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?unavailable_after ?announced () = { unavailable_after; announced }
 end
@@ -78,21 +86,26 @@ module Server_type_locations_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Server_type_locations_item"
-      (fun id name deprecation recommended available ->
-        { id; name; deprecation; recommended; available })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "deprecation"
-         (Jsont.option Schemas_4a2f4605.Iso_deprecation.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.deprecation)
-    |> Jsont.Object.mem "recommended" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.recommended)
-    |> Jsont.Object.mem "available" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.available)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Server_type_locations_item"
+           (fun id name deprecation recommended available ->
+             { id; name; deprecation; recommended; available })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "deprecation"
+             (Jsont.option Schemas_4a2f4605.Iso_deprecation.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.deprecation)
+        |> Jsont.Object.mem "recommended"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.recommended)
+        |> Jsont.Object.mem "available"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.available)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~name ?deprecation ~recommended ~available () =
     { id; name; deprecation; recommended; available }
@@ -116,73 +129,77 @@ module Server_type = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Server_type"
-      (fun
-        id
-        name
-        description
-        cores
-        memory
-        disk
-        prices
-        storage_type
-        cpu_type
-        category
-        architecture
-        deprecation
-        locations
-      ->
-        {
-          id;
-          name;
-          description;
-          cores;
-          memory;
-          disk;
-          prices;
-          storage_type;
-          cpu_type;
-          category;
-          architecture;
-          deprecation;
-          locations;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "description" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.description)
-    |> Jsont.Object.mem "cores" (Openapi_runtime.lenient 0. Jsont.number)
-         ~dec_absent:0. ~enc:(fun (r : t) -> r.cores)
-    |> Jsont.Object.mem "memory" (Openapi_runtime.lenient 0. Jsont.number)
-         ~dec_absent:0. ~enc:(fun (r : t) -> r.memory)
-    |> Jsont.Object.mem "disk" (Openapi_runtime.lenient 0. Jsont.number)
-         ~dec_absent:0. ~enc:(fun (r : t) -> r.disk)
-    |> Jsont.Object.mem "prices"
-         (Openapi_runtime.lenient []
-            (Jsont.list Schemas_d43417b1.Server_type_prices_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.prices)
-    |> Jsont.Object.mem "storage_type" Server_type_storage_type.jsont
-         ~enc:(fun (r : t) -> r.storage_type)
-    |> Jsont.Object.mem "cpu_type" Server_type_cpu_type.jsont
-         ~enc:(fun (r : t) -> r.cpu_type)
-    |> Jsont.Object.mem "category" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.category)
-    |> Jsont.Object.mem "architecture" Server_type_architecture.jsont
-         ~enc:(fun (r : t) -> r.architecture)
-    |> Jsont.Object.mem "deprecation"
-         (Jsont.option Server_type_deprecation.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.deprecation)
-    |> Jsont.Object.mem "locations"
-         (Openapi_runtime.lenient []
-            (Jsont.list Server_type_locations_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.locations)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Server_type"
+           (fun
+             id
+             name
+             description
+             cores
+             memory
+             disk
+             prices
+             storage_type
+             cpu_type
+             category
+             architecture
+             deprecation
+             locations
+           ->
+             {
+               id;
+               name;
+               description;
+               cores;
+               memory;
+               disk;
+               prices;
+               storage_type;
+               cpu_type;
+               category;
+               architecture;
+               deprecation;
+               locations;
+             })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "description"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.description)
+        |> Jsont.Object.mem "cores" (Openapi_runtime.lenient 0. Jsont.number)
+             ~dec_absent:0. ~enc:(fun (r : t) -> r.cores)
+        |> Jsont.Object.mem "memory" (Openapi_runtime.lenient 0. Jsont.number)
+             ~dec_absent:0. ~enc:(fun (r : t) -> r.memory)
+        |> Jsont.Object.mem "disk" (Openapi_runtime.lenient 0. Jsont.number)
+             ~dec_absent:0. ~enc:(fun (r : t) -> r.disk)
+        |> Jsont.Object.mem "prices"
+             (Openapi_runtime.lenient []
+                (Jsont.list Schemas_d43417b1.Server_type_prices_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.prices)
+        |> Jsont.Object.mem "storage_type" Server_type_storage_type.jsont
+             ~enc:(fun (r : t) -> r.storage_type)
+        |> Jsont.Object.mem "cpu_type" Server_type_cpu_type.jsont
+             ~enc:(fun (r : t) -> r.cpu_type)
+        |> Jsont.Object.mem "category" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.category)
+        |> Jsont.Object.mem "architecture" Server_type_architecture.jsont
+             ~enc:(fun (r : t) -> r.architecture)
+        |> Jsont.Object.mem "deprecation"
+             (Jsont.option Server_type_deprecation.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.deprecation)
+        |> Jsont.Object.mem "locations"
+             (Openapi_runtime.lenient []
+                (Jsont.list Server_type_locations_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.locations)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~name ~description ~cores ~memory ~disk ~prices ~storage_type
       ~cpu_type ?category ~architecture ?deprecation ~locations () =

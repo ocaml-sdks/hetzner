@@ -6,10 +6,12 @@ module Zone_protection = struct
   type t = { delete : bool }
 
   let jsont =
-    Jsont.Object.map ~kind:"Zone_protection" (fun delete -> { delete })
-    |> Jsont.Object.mem "delete" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.delete)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Zone_protection" (fun delete -> { delete })
+        |> Jsont.Object.mem "delete" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.delete)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~delete () = { delete }
 end

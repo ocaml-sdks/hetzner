@@ -64,7 +64,10 @@ module List_sort_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module List_status_item = struct
@@ -83,19 +86,24 @@ module List_status_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_status_item" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_status_item" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Change_protection_body = struct
   type t = { delete : bool option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Change_protection_body" (fun delete -> { delete })
-    |> Jsont.Object.mem "delete" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.delete)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Change_protection_body" (fun delete ->
+             { delete })
+        |> Jsont.Object.mem "delete" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.delete)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?delete () = { delete }
 end
@@ -104,12 +112,14 @@ module Change_type_body = struct
   type t = { storage_box_type : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Change_type_body" (fun storage_box_type ->
-        { storage_box_type })
-    |> Jsont.Object.mem "storage_box_type"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.storage_box_type)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Change_type_body" (fun storage_box_type ->
+             { storage_box_type })
+        |> Jsont.Object.mem "storage_box_type"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.storage_box_type)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~storage_box_type () = { storage_box_type }
 end
@@ -118,10 +128,13 @@ module Reset_password_body = struct
   type t = { password : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Reset_password_body" (fun password -> { password })
-    |> Jsont.Object.mem "password" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.password)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Reset_password_body" (fun password ->
+             { password })
+        |> Jsont.Object.mem "password" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.password)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~password () = { password }
 end
@@ -136,37 +149,39 @@ module Update_access_settings_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_access_settings_body"
-      (fun
-        reachable_externally
-        samba_enabled
-        ssh_enabled
-        webdav_enabled
-        zfs_enabled
-      ->
-        {
-          reachable_externally;
-          samba_enabled;
-          ssh_enabled;
-          webdav_enabled;
-          zfs_enabled;
-        })
-    |> Jsont.Object.mem "reachable_externally" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.reachable_externally)
-    |> Jsont.Object.mem "samba_enabled" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.samba_enabled)
-    |> Jsont.Object.mem "ssh_enabled" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ssh_enabled)
-    |> Jsont.Object.mem "webdav_enabled" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.webdav_enabled)
-    |> Jsont.Object.mem "zfs_enabled" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.zfs_enabled)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_access_settings_body"
+           (fun
+             reachable_externally
+             samba_enabled
+             ssh_enabled
+             webdav_enabled
+             zfs_enabled
+           ->
+             {
+               reachable_externally;
+               samba_enabled;
+               ssh_enabled;
+               webdav_enabled;
+               zfs_enabled;
+             })
+        |> Jsont.Object.mem "reachable_externally" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.reachable_externally)
+        |> Jsont.Object.mem "samba_enabled" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.samba_enabled)
+        |> Jsont.Object.mem "ssh_enabled" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ssh_enabled)
+        |> Jsont.Object.mem "webdav_enabled" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.webdav_enabled)
+        |> Jsont.Object.mem "zfs_enabled" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.zfs_enabled)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?reachable_externally ?samba_enabled ?ssh_enabled ?webdav_enabled
       ?zfs_enabled () =
@@ -183,11 +198,13 @@ module Rollback_snapshot_body = struct
   type t = { snapshot : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Rollback_snapshot_body" (fun snapshot ->
-        { snapshot })
-    |> Jsont.Object.mem "snapshot" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.snapshot)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Rollback_snapshot_body" (fun snapshot ->
+             { snapshot })
+        |> Jsont.Object.mem "snapshot" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.snapshot)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~snapshot () = { snapshot }
 end
@@ -202,22 +219,25 @@ module Enable_snapshot_plan_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Enable_snapshot_plan_body"
-      (fun max_snapshots minute hour day_of_week day_of_month ->
-        { max_snapshots; minute; hour; day_of_week; day_of_month })
-    |> Jsont.Object.mem "max_snapshots" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.max_snapshots)
-    |> Jsont.Object.mem "minute" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.minute)
-    |> Jsont.Object.mem "hour" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.hour)
-    |> Jsont.Object.mem "day_of_week" (Openapi_runtime.nullable Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.day_of_week)
-    |> Jsont.Object.mem "day_of_month" (Openapi_runtime.nullable Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.day_of_month)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Enable_snapshot_plan_body"
+           (fun max_snapshots minute hour day_of_week day_of_month ->
+             { max_snapshots; minute; hour; day_of_week; day_of_month })
+        |> Jsont.Object.mem "max_snapshots"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.max_snapshots)
+        |> Jsont.Object.mem "minute" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.minute)
+        |> Jsont.Object.mem "hour" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.hour)
+        |> Jsont.Object.mem "day_of_week" (Openapi_runtime.nullable Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.day_of_week)
+        |> Jsont.Object.mem "day_of_month" (Openapi_runtime.nullable Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.day_of_month)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~max_snapshots ~minute ~hour ?day_of_week ?day_of_month () =
     {

@@ -6,13 +6,15 @@ module Primary_ip_dns_ptr_item = struct
   type t = { ip : string; dns_ptr : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Primary_ip_dns_ptr_item" (fun ip dns_ptr ->
-        { ip; dns_ptr })
-    |> Jsont.Object.mem "ip" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.ip)
-    |> Jsont.Object.mem "dns_ptr" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.dns_ptr)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Primary_ip_dns_ptr_item" (fun ip dns_ptr ->
+             { ip; dns_ptr })
+        |> Jsont.Object.mem "ip" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.ip)
+        |> Jsont.Object.mem "dns_ptr" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.dns_ptr)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~ip ~dns_ptr () = { ip; dns_ptr }
 end

@@ -16,8 +16,10 @@ module Certificate_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Certificate_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Certificate_type" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Certificate_status_issuance = struct
@@ -36,8 +38,10 @@ module Certificate_status_issuance = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Certificate_status_issuance" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Certificate_status_issuance" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Certificate_status_renewal = struct
@@ -58,23 +62,27 @@ module Certificate_status_renewal = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Certificate_status_renewal" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Certificate_status_renewal" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Certificate_status_error = struct
   type t = { code : string option; message : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Certificate_status_error" (fun code message ->
-        { code; message })
-    |> Jsont.Object.mem "code" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.code)
-    |> Jsont.Object.mem "message" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.message)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Certificate_status_error" (fun code message ->
+             { code; message })
+        |> Jsont.Object.mem "code" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.code)
+        |> Jsont.Object.mem "message" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.message)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?code ?message () = { code; message }
 end
@@ -87,20 +95,23 @@ module Certificate_status = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Certificate_status" (fun issuance renewal error ->
-        { issuance; renewal; error })
-    |> Jsont.Object.mem "issuance"
-         (Jsont.option Certificate_status_issuance.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.issuance)
-    |> Jsont.Object.mem "renewal"
-         (Jsont.option Certificate_status_renewal.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.renewal)
-    |> Jsont.Object.mem "error" (Jsont.option Certificate_status_error.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.error)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Certificate_status"
+           (fun issuance renewal error -> { issuance; renewal; error })
+        |> Jsont.Object.mem "issuance"
+             (Jsont.option Certificate_status_issuance.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.issuance)
+        |> Jsont.Object.mem "renewal"
+             (Jsont.option Certificate_status_renewal.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.renewal)
+        |> Jsont.Object.mem "error"
+             (Jsont.option Certificate_status_error.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.error)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?issuance ?renewal ?error () = { issuance; renewal; error }
 end
@@ -109,13 +120,16 @@ module Certificate_used_by_item = struct
   type t = { id : int64; type_ : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Certificate_used_by_item" (fun id type_ ->
-        { id; type_ })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Certificate_used_by_item" (fun id type_ ->
+             { id; type_ })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~type_ () = { id; type_ }
 end
@@ -137,76 +151,79 @@ module Certificate = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Certificate"
-      (fun
-        id
-        name
-        labels
-        type_
-        certificate
-        created
-        not_valid_before
-        not_valid_after
-        domain_names
-        fingerprint
-        status
-        used_by
-      ->
-        {
-          id;
-          name;
-          labels;
-          type_;
-          certificate;
-          created;
-          not_valid_before;
-          not_valid_after;
-          domain_names;
-          fingerprint;
-          status;
-          used_by;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "labels"
-         (Openapi_runtime.lenient Openapi_runtime.String_map.empty
-            (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Openapi_runtime.String_map.empty
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.mem "type" (Jsont.option Certificate_type.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "certificate" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.certificate)
-    |> Jsont.Object.mem "created"
-         (Openapi_runtime.optional Openapi_runtime.date_time)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.created)
-    |> Jsont.Object.mem "not_valid_before"
-         (Openapi_runtime.optional Openapi_runtime.date_time)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.not_valid_before)
-    |> Jsont.Object.mem "not_valid_after"
-         (Openapi_runtime.optional Openapi_runtime.date_time)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.not_valid_after)
-    |> Jsont.Object.mem "domain_names"
-         (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.domain_names)
-    |> Jsont.Object.mem "fingerprint" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.fingerprint)
-    |> Jsont.Object.mem "status" (Jsont.option Certificate_status.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.mem "used_by"
-         (Openapi_runtime.lenient []
-            (Jsont.list Certificate_used_by_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.used_by)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Certificate"
+           (fun
+             id
+             name
+             labels
+             type_
+             certificate
+             created
+             not_valid_before
+             not_valid_after
+             domain_names
+             fingerprint
+             status
+             used_by
+           ->
+             {
+               id;
+               name;
+               labels;
+               type_;
+               certificate;
+               created;
+               not_valid_before;
+               not_valid_after;
+               domain_names;
+               fingerprint;
+               status;
+               used_by;
+             })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "labels"
+             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
+                (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Openapi_runtime.String_map.empty
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.mem "type" (Jsont.option Certificate_type.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "certificate" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.certificate)
+        |> Jsont.Object.mem "created"
+             (Openapi_runtime.optional Openapi_runtime.date_time)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.created)
+        |> Jsont.Object.mem "not_valid_before"
+             (Openapi_runtime.optional Openapi_runtime.date_time)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.not_valid_before)
+        |> Jsont.Object.mem "not_valid_after"
+             (Openapi_runtime.optional Openapi_runtime.date_time)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.not_valid_after)
+        |> Jsont.Object.mem "domain_names"
+             (Openapi_runtime.lenient [] (Jsont.list Jsont.string))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.domain_names)
+        |> Jsont.Object.mem "fingerprint" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.fingerprint)
+        |> Jsont.Object.mem "status" (Jsont.option Certificate_status.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.mem "used_by"
+             (Openapi_runtime.lenient []
+                (Jsont.list Certificate_used_by_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.used_by)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~name ~labels ?type_ ?certificate ?created ?not_valid_before
       ?not_valid_after ~domain_names ?fingerprint ?status ~used_by () =
@@ -230,11 +247,13 @@ module Certificate_response = struct
   type t = { certificate : Certificate.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Certificate_response" (fun certificate ->
-        { certificate })
-    |> Jsont.Object.mem "certificate" Certificate.jsont ~enc:(fun (r : t) ->
-        r.certificate)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Certificate_response" (fun certificate ->
+             { certificate })
+        |> Jsont.Object.mem "certificate" Certificate.jsont ~enc:(fun (r : t) ->
+            r.certificate)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~certificate () = { certificate }
 end

@@ -6,13 +6,15 @@ module Storage_box_type_prices_item_setup_fee = struct
   type t = { net : string; gross : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Storage_box_type_prices_item_setup_fee"
-      (fun net gross -> { net; gross })
-    |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
-    |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Storage_box_type_prices_item_setup_fee"
+           (fun net gross -> { net; gross })
+        |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
+        |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~net ~gross () = { net; gross }
 end
@@ -27,20 +29,23 @@ module Storage_box_type_prices_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Storage_box_type_prices_item"
-      (fun location price_hourly price_monthly setup_fee ->
-        { location; price_hourly; price_monthly; setup_fee })
-    |> Jsont.Object.mem "location" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.location)
-    |> Jsont.Object.mem "price_hourly"
-         Schemas_ddcb8bc1.Storage_box_type_prices_item_price_hourly.jsont
-         ~enc:(fun (r : t) -> r.price_hourly)
-    |> Jsont.Object.mem "price_monthly"
-         Schemas_ddcb8bc1.Storage_box_type_prices_item_price_monthly.jsont
-         ~enc:(fun (r : t) -> r.price_monthly)
-    |> Jsont.Object.mem "setup_fee" Storage_box_type_prices_item_setup_fee.jsont
-         ~enc:(fun (r : t) -> r.setup_fee)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Storage_box_type_prices_item"
+           (fun location price_hourly price_monthly setup_fee ->
+             { location; price_hourly; price_monthly; setup_fee })
+        |> Jsont.Object.mem "location" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.location)
+        |> Jsont.Object.mem "price_hourly"
+             Schemas_ddcb8bc1.Storage_box_type_prices_item_price_hourly.jsont
+             ~enc:(fun (r : t) -> r.price_hourly)
+        |> Jsont.Object.mem "price_monthly"
+             Schemas_ddcb8bc1.Storage_box_type_prices_item_price_monthly.jsont
+             ~enc:(fun (r : t) -> r.price_monthly)
+        |> Jsont.Object.mem "setup_fee"
+             Storage_box_type_prices_item_setup_fee.jsont ~enc:(fun (r : t) ->
+               r.setup_fee)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~location ~price_hourly ~price_monthly ~setup_fee () =
     { location; price_hourly; price_monthly; setup_fee }
@@ -60,55 +65,60 @@ module Storage_box_type = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Storage_box_type"
-      (fun
-        id
-        name
-        description
-        snapshot_limit
-        automatic_snapshot_limit
-        subaccounts_limit
-        size
-        prices
-        deprecation
-      ->
-        {
-          id;
-          name;
-          description;
-          snapshot_limit;
-          automatic_snapshot_limit;
-          subaccounts_limit;
-          size;
-          prices;
-          deprecation;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "description" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.description)
-    |> Jsont.Object.mem "snapshot_limit" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.snapshot_limit)
-    |> Jsont.Object.mem "automatic_snapshot_limit" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
-           r.automatic_snapshot_limit)
-    |> Jsont.Object.mem "subaccounts_limit"
-         (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
-         ~enc:(fun (r : t) -> r.subaccounts_limit)
-    |> Jsont.Object.mem "size"
-         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
-         ~enc:(fun (r : t) -> r.size)
-    |> Jsont.Object.mem "prices"
-         (Openapi_runtime.lenient []
-            (Jsont.list Storage_box_type_prices_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.prices)
-    |> Jsont.Object.mem "deprecation"
-         (Jsont.option Schemas_4a2f4605.Iso_deprecation.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.deprecation)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Storage_box_type"
+           (fun
+             id
+             name
+             description
+             snapshot_limit
+             automatic_snapshot_limit
+             subaccounts_limit
+             size
+             prices
+             deprecation
+           ->
+             {
+               id;
+               name;
+               description;
+               snapshot_limit;
+               automatic_snapshot_limit;
+               subaccounts_limit;
+               size;
+               prices;
+               deprecation;
+             })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "description"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.description)
+        |> Jsont.Object.mem "snapshot_limit" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
+               r.snapshot_limit)
+        |> Jsont.Object.mem "automatic_snapshot_limit" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
+               r.automatic_snapshot_limit)
+        |> Jsont.Object.mem "subaccounts_limit"
+             (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+             ~enc:(fun (r : t) -> r.subaccounts_limit)
+        |> Jsont.Object.mem "size"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.size)
+        |> Jsont.Object.mem "prices"
+             (Openapi_runtime.lenient []
+                (Jsont.list Storage_box_type_prices_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.prices)
+        |> Jsont.Object.mem "deprecation"
+             (Jsont.option Schemas_4a2f4605.Iso_deprecation.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.deprecation)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~name ~description ?snapshot_limit ?automatic_snapshot_limit
       ~subaccounts_limit ~size ~prices ?deprecation () =

@@ -2,7 +2,7 @@
 opam-version: "2.0"
 synopsis: "Run Hetzner's API operations with Async"
 description:
-  "openapi-async (libcurl) with Hetzner's base URLs, token, retry rules and pages, and the wait for actions."
+  "openapi-async with Hetzner's base URLs, token, retry rules and pages, and the wait for actions. A program links openapi-async's backend too: openapi-async-curl, with libcurl."
 maintainer: ["Jérôme Vouillon <jerome.vouillon@gmail.com>"]
 authors: ["Jérôme Vouillon"]
 license: "ISC"

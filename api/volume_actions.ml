@@ -64,7 +64,10 @@ module List_sort_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module List_status_item = struct
@@ -83,21 +86,26 @@ module List_status_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_status_item" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_status_item" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Attach_body_assignee = struct
   type t = { id : int64; type_ : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Attach_body_assignee" (fun id type_ ->
-        { id; type_ })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Attach_body_assignee" (fun id type_ ->
+             { id; type_ })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~type_ () = { id; type_ }
 end
@@ -110,17 +118,19 @@ module Attach_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Attach_body" (fun server assignee automount ->
-        { server; assignee; automount })
-    |> Jsont.Object.mem "server" (Jsont.option Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.server)
-    |> Jsont.Object.mem "assignee" Attach_body_assignee.jsont
-         ~enc:(fun (r : t) -> r.assignee)
-    |> Jsont.Object.mem "automount" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.automount)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Attach_body" (fun server assignee automount ->
+             { server; assignee; automount })
+        |> Jsont.Object.mem "server" (Jsont.option Openapi_runtime.int64)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.server)
+        |> Jsont.Object.mem "assignee" Attach_body_assignee.jsont
+             ~enc:(fun (r : t) -> r.assignee)
+        |> Jsont.Object.mem "automount" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.automount)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?server ~assignee ?automount () = { server; assignee; automount }
 end
@@ -129,11 +139,14 @@ module Change_protection_body = struct
   type t = { delete : bool option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Change_protection_body" (fun delete -> { delete })
-    |> Jsont.Object.mem "delete" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.delete)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Change_protection_body" (fun delete ->
+             { delete })
+        |> Jsont.Object.mem "delete" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.delete)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?delete () = { delete }
 end
@@ -142,10 +155,12 @@ module Resize_body = struct
   type t = { size : float }
 
   let jsont =
-    Jsont.Object.map ~kind:"Resize_body" (fun size -> { size })
-    |> Jsont.Object.mem "size" (Openapi_runtime.lenient 0. Jsont.number)
-         ~dec_absent:0. ~enc:(fun (r : t) -> r.size)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Resize_body" (fun size -> { size })
+        |> Jsont.Object.mem "size" (Openapi_runtime.lenient 0. Jsont.number)
+             ~dec_absent:0. ~enc:(fun (r : t) -> r.size)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~size () = { size }
 end

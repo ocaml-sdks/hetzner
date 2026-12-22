@@ -6,10 +6,12 @@ module Action_response = struct
   type t = { action : Schemas_e6743b3c.Action.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Action_response" (fun action -> { action })
-    |> Jsont.Object.mem "action" Schemas_e6743b3c.Action.jsont
-         ~enc:(fun (r : t) -> r.action)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Action_response" (fun action -> { action })
+        |> Jsont.Object.mem "action" Schemas_e6743b3c.Action.jsont
+             ~enc:(fun (r : t) -> r.action)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~action () = { action }
 end

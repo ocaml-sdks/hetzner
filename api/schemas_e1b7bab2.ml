@@ -6,13 +6,15 @@ module Metrics_time_series_value = struct
   type t = { values : Jsont.json list list }
 
   let jsont =
-    Jsont.Object.map ~kind:"Metrics_time_series_value" (fun values ->
-        { values })
-    |> Jsont.Object.mem "values"
-         (Openapi_runtime.lenient [] (Jsont.list (Jsont.list Jsont.json)))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.values)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Metrics_time_series_value" (fun values ->
+             { values })
+        |> Jsont.Object.mem "values"
+             (Openapi_runtime.lenient [] (Jsont.list (Jsont.list Jsont.json)))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.values)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~values () = { values }
 end
@@ -26,24 +28,26 @@ module Metrics = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Metrics" (fun start end_ step time_series ->
-        { start; end_; step; time_series })
-    |> Jsont.Object.mem "start"
-         (Openapi_runtime.optional Openapi_runtime.date_time)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.start)
-    |> Jsont.Object.mem "end"
-         (Openapi_runtime.optional Openapi_runtime.date_time)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.end_)
-    |> Jsont.Object.mem "step" (Openapi_runtime.lenient 0. Jsont.number)
-         ~dec_absent:0. ~enc:(fun (r : t) -> r.step)
-    |> Jsont.Object.mem "time_series"
-         (Openapi_runtime.lenient Openapi_runtime.String_map.empty
-            (Jsont.Object.as_string_map Metrics_time_series_value.jsont))
-         ~dec_absent:Openapi_runtime.String_map.empty
-         ~enc:(fun (r : t) -> r.time_series)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Metrics" (fun start end_ step time_series ->
+             { start; end_; step; time_series })
+        |> Jsont.Object.mem "start"
+             (Openapi_runtime.optional Openapi_runtime.date_time)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.start)
+        |> Jsont.Object.mem "end"
+             (Openapi_runtime.optional Openapi_runtime.date_time)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.end_)
+        |> Jsont.Object.mem "step" (Openapi_runtime.lenient 0. Jsont.number)
+             ~dec_absent:0. ~enc:(fun (r : t) -> r.step)
+        |> Jsont.Object.mem "time_series"
+             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
+                (Jsont.Object.as_string_map Metrics_time_series_value.jsont))
+             ~dec_absent:Openapi_runtime.String_map.empty
+             ~enc:(fun (r : t) -> r.time_series)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?start ?end_ ~step ~time_series () =
     { start; end_; step; time_series }

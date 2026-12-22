@@ -10,22 +10,24 @@ module Datacenter_server_types = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Datacenter_server_types"
-      (fun supported available available_for_migration ->
-        { supported; available; available_for_migration })
-    |> Jsont.Object.mem "supported"
-         (Openapi_runtime.lenient [] (Jsont.list Openapi_runtime.int64))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.supported)
-    |> Jsont.Object.mem "available"
-         (Openapi_runtime.lenient [] (Jsont.list Openapi_runtime.int64))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.available)
-    |> Jsont.Object.mem "available_for_migration"
-         (Openapi_runtime.lenient [] (Jsont.list Openapi_runtime.int64))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.available_for_migration)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Datacenter_server_types"
+           (fun supported available available_for_migration ->
+             { supported; available; available_for_migration })
+        |> Jsont.Object.mem "supported"
+             (Openapi_runtime.lenient [] (Jsont.list Openapi_runtime.int64))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.supported)
+        |> Jsont.Object.mem "available"
+             (Openapi_runtime.lenient [] (Jsont.list Openapi_runtime.int64))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.available)
+        |> Jsont.Object.mem "available_for_migration"
+             (Openapi_runtime.lenient [] (Jsont.list Openapi_runtime.int64))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.available_for_migration)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~supported ~available ~available_for_migration () =
     { supported; available; available_for_migration }
@@ -41,20 +43,24 @@ module Datacenter = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Datacenter"
-      (fun id name description location server_types ->
-        { id; name; description; location; server_types })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "description" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.description)
-    |> Jsont.Object.mem "location" Schemas_24e36e53.Location.jsont
-         ~enc:(fun (r : t) -> r.location)
-    |> Jsont.Object.mem "server_types" Datacenter_server_types.jsont
-         ~enc:(fun (r : t) -> r.server_types)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Datacenter"
+           (fun id name description location server_types ->
+             { id; name; description; location; server_types })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "description"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.description)
+        |> Jsont.Object.mem "location" Schemas_24e36e53.Location.jsont
+             ~enc:(fun (r : t) -> r.location)
+        |> Jsont.Object.mem "server_types" Datacenter_server_types.jsont
+             ~enc:(fun (r : t) -> r.server_types)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~name ~description ~location ~server_types () =
     { id; name; description; location; server_types }

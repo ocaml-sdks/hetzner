@@ -134,7 +134,10 @@ module List_sort_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Create_body_algorithm_type = struct
@@ -151,18 +154,22 @@ module Create_body_algorithm_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Create_body_algorithm_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Create_body_algorithm_type" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Create_body_algorithm = struct
   type t = { type_ : Create_body_algorithm_type.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_body_algorithm" (fun type_ -> { type_ })
-    |> Jsont.Object.mem "type" Create_body_algorithm_type.jsont
-         ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_body_algorithm" (fun type_ -> { type_ })
+        |> Jsont.Object.mem "type" Create_body_algorithm_type.jsont
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~type_ () = { type_ }
 end
@@ -183,22 +190,27 @@ module Create_body_targets_item_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Create_body_targets_item_type" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Create_body_targets_item_type" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Create_body_targets_item_server = struct
   type t = { id : int64; ip : string option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_body_targets_item_server" (fun id ip ->
-        { id; ip })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "ip" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ip)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_body_targets_item_server" (fun id ip ->
+             { id; ip })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "ip" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ip)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ?ip () = { id; ip }
 end
@@ -213,26 +225,28 @@ module Create_body_targets_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_body_targets_item"
-      (fun type_ server label_selector ip use_private_ip ->
-        { type_; server; label_selector; ip; use_private_ip })
-    |> Jsont.Object.mem "type" Create_body_targets_item_type.jsont
-         ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "server"
-         (Jsont.option Create_body_targets_item_server.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.server)
-    |> Jsont.Object.mem "label_selector"
-         (Jsont.option Load_balancer_target_label_selector.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.label_selector)
-    |> Jsont.Object.mem "ip" (Jsont.option Load_balancer_target_ip.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ip)
-    |> Jsont.Object.mem "use_private_ip" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.use_private_ip)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_body_targets_item"
+           (fun type_ server label_selector ip use_private_ip ->
+             { type_; server; label_selector; ip; use_private_ip })
+        |> Jsont.Object.mem "type" Create_body_targets_item_type.jsont
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "server"
+             (Jsont.option Create_body_targets_item_server.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.server)
+        |> Jsont.Object.mem "label_selector"
+             (Jsont.option Load_balancer_target_label_selector.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.label_selector)
+        |> Jsont.Object.mem "ip" (Jsont.option Load_balancer_target_ip.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ip)
+        |> Jsont.Object.mem "use_private_ip" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.use_private_ip)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~type_ ?server ?label_selector ?ip ?use_private_ip () =
     { type_; server; label_selector; ip; use_private_ip }
@@ -242,15 +256,19 @@ module Create_body_public_net = struct
   type t = { ipv4 : int64 option option; ipv6 : int64 option option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_body_public_net" (fun ipv4 ipv6 ->
-        { ipv4; ipv6 })
-    |> Jsont.Object.mem "ipv4" (Openapi_runtime.nullable Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ipv4)
-    |> Jsont.Object.mem "ipv6" (Openapi_runtime.nullable Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ipv6)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_body_public_net" (fun ipv4 ipv6 ->
+             { ipv4; ipv6 })
+        |> Jsont.Object.mem "ipv4"
+             (Openapi_runtime.nullable Openapi_runtime.int64)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ipv4)
+        |> Jsont.Object.mem "ipv6"
+             (Openapi_runtime.nullable Openapi_runtime.int64)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ipv6)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?ipv4 ?ipv6 () =
     {
@@ -275,69 +293,73 @@ module Create_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_body"
-      (fun
-        name
-        load_balancer_type
-        algorithm
-        services
-        targets
-        labels
-        public_interface
-        public_net
-        network
-        network_zone
-        location
-      ->
-        {
-          name;
-          load_balancer_type;
-          algorithm;
-          services;
-          targets;
-          labels;
-          public_interface;
-          public_net;
-          network;
-          network_zone;
-          location;
-        })
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "load_balancer_type"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.load_balancer_type)
-    |> Jsont.Object.mem "algorithm" (Jsont.option Create_body_algorithm.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.algorithm)
-    |> Jsont.Object.mem "services"
-         (Jsont.option (Jsont.list Load_balancer_service.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.services)
-    |> Jsont.Object.mem "targets"
-         (Jsont.option (Jsont.list Create_body_targets_item.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.targets)
-    |> Jsont.Object.mem "labels"
-         (Jsont.option (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.mem "public_interface" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.public_interface)
-    |> Jsont.Object.mem "public_net" (Jsont.option Create_body_public_net.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.public_net)
-    |> Jsont.Object.mem "network" (Jsont.option Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.network)
-    |> Jsont.Object.mem "network_zone" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.network_zone)
-    |> Jsont.Object.mem "location" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.location)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_body"
+           (fun
+             name
+             load_balancer_type
+             algorithm
+             services
+             targets
+             labels
+             public_interface
+             public_net
+             network
+             network_zone
+             location
+           ->
+             {
+               name;
+               load_balancer_type;
+               algorithm;
+               services;
+               targets;
+               labels;
+               public_interface;
+               public_net;
+               network;
+               network_zone;
+               location;
+             })
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "load_balancer_type"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.load_balancer_type)
+        |> Jsont.Object.mem "algorithm"
+             (Jsont.option Create_body_algorithm.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.algorithm)
+        |> Jsont.Object.mem "services"
+             (Jsont.option (Jsont.list Load_balancer_service.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.services)
+        |> Jsont.Object.mem "targets"
+             (Jsont.option (Jsont.list Create_body_targets_item.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.targets)
+        |> Jsont.Object.mem "labels"
+             (Jsont.option (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.mem "public_interface" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.public_interface)
+        |> Jsont.Object.mem "public_net"
+             (Jsont.option Create_body_public_net.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.public_net)
+        |> Jsont.Object.mem "network" (Jsont.option Openapi_runtime.int64)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.network)
+        |> Jsont.Object.mem "network_zone" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.network_zone)
+        |> Jsont.Object.mem "location" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.location)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~name ~load_balancer_type ?algorithm ?services ?targets ?labels
       ?public_interface ?public_net ?network ?network_zone ?location () =
@@ -360,12 +382,14 @@ module Create_response = struct
   type t = { load_balancer : Load_balancer.t; action : Action.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_response" (fun load_balancer action ->
-        { load_balancer; action })
-    |> Jsont.Object.mem "load_balancer" Load_balancer.jsont ~enc:(fun (r : t) ->
-        r.load_balancer)
-    |> Jsont.Object.mem "action" Action.jsont ~enc:(fun (r : t) -> r.action)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_response" (fun load_balancer action ->
+             { load_balancer; action })
+        |> Jsont.Object.mem "load_balancer" Load_balancer.jsont
+             ~enc:(fun (r : t) -> r.load_balancer)
+        |> Jsont.Object.mem "action" Action.jsont ~enc:(fun (r : t) -> r.action)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~load_balancer ~action () = { load_balancer; action }
 end
@@ -374,11 +398,13 @@ module Get_response = struct
   type t = { load_balancer : Load_balancer.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response" (fun load_balancer ->
-        { load_balancer })
-    |> Jsont.Object.mem "load_balancer" Load_balancer.jsont ~enc:(fun (r : t) ->
-        r.load_balancer)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_response" (fun load_balancer ->
+             { load_balancer })
+        |> Jsont.Object.mem "load_balancer" Load_balancer.jsont
+             ~enc:(fun (r : t) -> r.load_balancer)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~load_balancer () = { load_balancer }
 end
@@ -390,15 +416,18 @@ module Update_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_body" (fun name labels -> { name; labels })
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "labels"
-         (Jsont.option (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_body" (fun name labels ->
+             { name; labels })
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "labels"
+             (Jsont.option (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?name ?labels () = { name; labels }
 end
@@ -409,9 +438,13 @@ module Get_metrics_response = struct
   type t = { metrics : Metrics.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_metrics_response" (fun metrics -> { metrics })
-    |> Jsont.Object.mem "metrics" Metrics.jsont ~enc:(fun (r : t) -> r.metrics)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_metrics_response" (fun metrics ->
+             { metrics })
+        |> Jsont.Object.mem "metrics" Metrics.jsont ~enc:(fun (r : t) ->
+            r.metrics)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~metrics () = { metrics }
 end
@@ -439,8 +472,10 @@ module Get_metrics_type_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Get_metrics_type_item" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Get_metrics_type_item" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 let list ?sort ?name ?label_selector ?page ?per_page () =

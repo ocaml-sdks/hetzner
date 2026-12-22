@@ -20,7 +20,9 @@ module Image_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Image_type" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Image_type" ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Image_status = struct
@@ -39,19 +41,26 @@ module Image_status = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Image_status" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Image_status" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Image_created_from = struct
   type t = { id : int64; name : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Image_created_from" (fun id name -> { id; name })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Image_created_from" (fun id name ->
+             { id; name })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~name () = { id; name }
 end
@@ -91,7 +100,10 @@ module Image_os_flavor = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Image_os_flavor" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Image_os_flavor" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Image_architecture = struct
@@ -101,8 +113,10 @@ module Image_architecture = struct
   let to_string = function X86 -> "x86" | Arm -> "arm" | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Image_architecture" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Image_architecture" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Image = struct
@@ -128,90 +142,97 @@ module Image = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Image"
-      (fun
-        id
-        type_
-        status
-        name
-        description
-        image_size
-        disk_size
-        created
-        created_from
-        bound_to
-        os_flavor
-        os_version
-        rapid_deploy
-        protection
-        deprecation
-        deleted
-        labels
-        architecture
-      ->
-        {
-          id;
-          type_;
-          status;
-          name;
-          description;
-          image_size;
-          disk_size;
-          created;
-          created_from;
-          bound_to;
-          os_flavor;
-          os_version;
-          rapid_deploy;
-          protection;
-          deprecation;
-          deleted;
-          labels;
-          architecture;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "type" Image_type.jsont ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "status" Image_status.jsont ~enc:(fun (r : t) ->
-        r.status)
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "description" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.description)
-    |> Jsont.Object.mem "image_size" (Jsont.option Jsont.number)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.image_size)
-    |> Jsont.Object.mem "disk_size" (Openapi_runtime.lenient 0. Jsont.number)
-         ~dec_absent:0. ~enc:(fun (r : t) -> r.disk_size)
-    |> Jsont.Object.mem "created"
-         (Openapi_runtime.optional Openapi_runtime.date_time)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.created)
-    |> Jsont.Object.mem "created_from" (Jsont.option Image_created_from.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.created_from)
-    |> Jsont.Object.mem "bound_to" (Jsont.option Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.bound_to)
-    |> Jsont.Object.mem "os_flavor" Image_os_flavor.jsont ~enc:(fun (r : t) ->
-        r.os_flavor)
-    |> Jsont.Object.mem "os_version" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.os_version)
-    |> Jsont.Object.mem "rapid_deploy" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.rapid_deploy)
-    |> Jsont.Object.mem "protection" Schemas_4f044cc1.Zone_protection.jsont
-         ~enc:(fun (r : t) -> r.protection)
-    |> Jsont.Object.mem "deprecation"
-         (Jsont.option Schemas_4a2f4605.Iso_deprecation.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.deprecation)
-    |> Jsont.Object.mem "deleted" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.deleted)
-    |> Jsont.Object.mem "labels"
-         (Openapi_runtime.lenient Openapi_runtime.String_map.empty
-            (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Openapi_runtime.String_map.empty
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.mem "architecture" Image_architecture.jsont
-         ~enc:(fun (r : t) -> r.architecture)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Image"
+           (fun
+             id
+             type_
+             status
+             name
+             description
+             image_size
+             disk_size
+             created
+             created_from
+             bound_to
+             os_flavor
+             os_version
+             rapid_deploy
+             protection
+             deprecation
+             deleted
+             labels
+             architecture
+           ->
+             {
+               id;
+               type_;
+               status;
+               name;
+               description;
+               image_size;
+               disk_size;
+               created;
+               created_from;
+               bound_to;
+               os_flavor;
+               os_version;
+               rapid_deploy;
+               protection;
+               deprecation;
+               deleted;
+               labels;
+               architecture;
+             })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "type" Image_type.jsont ~enc:(fun (r : t) ->
+            r.type_)
+        |> Jsont.Object.mem "status" Image_status.jsont ~enc:(fun (r : t) ->
+            r.status)
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "description"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.description)
+        |> Jsont.Object.mem "image_size" (Jsont.option Jsont.number)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.image_size)
+        |> Jsont.Object.mem "disk_size"
+             (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
+             ~enc:(fun (r : t) -> r.disk_size)
+        |> Jsont.Object.mem "created"
+             (Openapi_runtime.optional Openapi_runtime.date_time)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.created)
+        |> Jsont.Object.mem "created_from"
+             (Jsont.option Image_created_from.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.created_from)
+        |> Jsont.Object.mem "bound_to" (Jsont.option Openapi_runtime.int64)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.bound_to)
+        |> Jsont.Object.mem "os_flavor" Image_os_flavor.jsont
+             ~enc:(fun (r : t) -> r.os_flavor)
+        |> Jsont.Object.mem "os_version" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.os_version)
+        |> Jsont.Object.mem "rapid_deploy" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.rapid_deploy)
+        |> Jsont.Object.mem "protection" Schemas_4f044cc1.Zone_protection.jsont
+             ~enc:(fun (r : t) -> r.protection)
+        |> Jsont.Object.mem "deprecation"
+             (Jsont.option Schemas_4a2f4605.Iso_deprecation.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.deprecation)
+        |> Jsont.Object.mem "deleted" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.deleted)
+        |> Jsont.Object.mem "labels"
+             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
+                (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Openapi_runtime.String_map.empty
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.mem "architecture" Image_architecture.jsont
+             ~enc:(fun (r : t) -> r.architecture)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~type_ ~status ?name ~description ?image_size ~disk_size ?created
       ?created_from ?bound_to ~os_flavor ?os_version ?rapid_deploy ~protection

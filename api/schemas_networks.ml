@@ -18,8 +18,10 @@ module Network_subnets_item_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Network_subnets_item_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Network_subnets_item_type" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Network_subnets_item = struct
@@ -32,22 +34,25 @@ module Network_subnets_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Network_subnets_item"
-      (fun type_ ip_range network_zone gateway vswitch_id ->
-        { type_; ip_range; network_zone; gateway; vswitch_id })
-    |> Jsont.Object.mem "type" Network_subnets_item_type.jsont
-         ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "ip_range" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ip_range)
-    |> Jsont.Object.mem "network_zone" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.network_zone)
-    |> Jsont.Object.mem "gateway" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.gateway)
-    |> Jsont.Object.mem "vswitch_id" (Jsont.option Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.vswitch_id)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Network_subnets_item"
+           (fun type_ ip_range network_zone gateway vswitch_id ->
+             { type_; ip_range; network_zone; gateway; vswitch_id })
+        |> Jsont.Object.mem "type" Network_subnets_item_type.jsont
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "ip_range" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ip_range)
+        |> Jsont.Object.mem "network_zone"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.network_zone)
+        |> Jsont.Object.mem "gateway" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.gateway)
+        |> Jsont.Object.mem "vswitch_id" (Jsont.option Openapi_runtime.int64)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.vswitch_id)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~type_ ?ip_range ~network_zone ~gateway ?vswitch_id () =
     { type_; ip_range; network_zone; gateway; vswitch_id }
@@ -57,13 +62,16 @@ module Network_routes_item = struct
   type t = { destination : string; gateway : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Network_routes_item" (fun destination gateway ->
-        { destination; gateway })
-    |> Jsont.Object.mem "destination" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.destination)
-    |> Jsont.Object.mem "gateway" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.gateway)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Network_routes_item"
+           (fun destination gateway -> { destination; gateway })
+        |> Jsont.Object.mem "destination"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.destination)
+        |> Jsont.Object.mem "gateway" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.gateway)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~destination ~gateway () = { destination; gateway }
 end
@@ -84,70 +92,74 @@ module Network = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Network"
-      (fun
-        id
-        name
-        ip_range
-        subnets
-        routes
-        servers
-        load_balancers
-        protection
-        labels
-        created
-        expose_routes_to_vswitch
-      ->
-        {
-          id;
-          name;
-          ip_range;
-          subnets;
-          routes;
-          servers;
-          load_balancers;
-          protection;
-          labels;
-          created;
-          expose_routes_to_vswitch;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "ip_range" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.ip_range)
-    |> Jsont.Object.mem "subnets"
-         (Openapi_runtime.lenient [] (Jsont.list Network_subnets_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.subnets)
-    |> Jsont.Object.mem "routes"
-         (Openapi_runtime.lenient [] (Jsont.list Network_routes_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.routes)
-    |> Jsont.Object.mem "servers"
-         (Openapi_runtime.lenient [] (Jsont.list Openapi_runtime.int64))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.servers)
-    |> Jsont.Object.mem "load_balancers"
-         (Jsont.option (Jsont.list Openapi_runtime.int64))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.load_balancers)
-    |> Jsont.Object.mem "protection" Schemas_4f044cc1.Zone_protection.jsont
-         ~enc:(fun (r : t) -> r.protection)
-    |> Jsont.Object.mem "labels"
-         (Openapi_runtime.lenient Openapi_runtime.String_map.empty
-            (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Openapi_runtime.String_map.empty
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.mem "created"
-         (Openapi_runtime.optional Openapi_runtime.date_time)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.created)
-    |> Jsont.Object.mem "expose_routes_to_vswitch"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.expose_routes_to_vswitch)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Network"
+           (fun
+             id
+             name
+             ip_range
+             subnets
+             routes
+             servers
+             load_balancers
+             protection
+             labels
+             created
+             expose_routes_to_vswitch
+           ->
+             {
+               id;
+               name;
+               ip_range;
+               subnets;
+               routes;
+               servers;
+               load_balancers;
+               protection;
+               labels;
+               created;
+               expose_routes_to_vswitch;
+             })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "ip_range" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.ip_range)
+        |> Jsont.Object.mem "subnets"
+             (Openapi_runtime.lenient []
+                (Jsont.list Network_subnets_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.subnets)
+        |> Jsont.Object.mem "routes"
+             (Openapi_runtime.lenient [] (Jsont.list Network_routes_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.routes)
+        |> Jsont.Object.mem "servers"
+             (Openapi_runtime.lenient [] (Jsont.list Openapi_runtime.int64))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.servers)
+        |> Jsont.Object.mem "load_balancers"
+             (Jsont.option (Jsont.list Openapi_runtime.int64))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.load_balancers)
+        |> Jsont.Object.mem "protection" Schemas_4f044cc1.Zone_protection.jsont
+             ~enc:(fun (r : t) -> r.protection)
+        |> Jsont.Object.mem "labels"
+             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
+                (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Openapi_runtime.String_map.empty
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.mem "created"
+             (Openapi_runtime.optional Openapi_runtime.date_time)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.created)
+        |> Jsont.Object.mem "expose_routes_to_vswitch"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.expose_routes_to_vswitch)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~name ~ip_range ~subnets ~routes ~servers ?load_balancers
       ~protection ~labels ?created ~expose_routes_to_vswitch () =

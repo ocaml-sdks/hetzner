@@ -75,7 +75,10 @@ module List_sort_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module List_status_item = struct
@@ -94,21 +97,25 @@ module List_status_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_status_item" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_status_item" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Apply_to_resources_body = struct
   type t = { apply_to : Firewall_resource.t list }
 
   let jsont =
-    Jsont.Object.map ~kind:"Apply_to_resources_body" (fun apply_to ->
-        { apply_to })
-    |> Jsont.Object.mem "apply_to"
-         (Openapi_runtime.lenient [] (Jsont.list Firewall_resource.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.apply_to)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Apply_to_resources_body" (fun apply_to ->
+             { apply_to })
+        |> Jsont.Object.mem "apply_to"
+             (Openapi_runtime.lenient [] (Jsont.list Firewall_resource.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.apply_to)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~apply_to () = { apply_to }
 end
@@ -117,13 +124,15 @@ module Remove_from_resources_body = struct
   type t = { remove_from : Firewall_resource.t list }
 
   let jsont =
-    Jsont.Object.map ~kind:"Remove_from_resources_body" (fun remove_from ->
-        { remove_from })
-    |> Jsont.Object.mem "remove_from"
-         (Openapi_runtime.lenient [] (Jsont.list Firewall_resource.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.remove_from)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Remove_from_resources_body" (fun remove_from ->
+             { remove_from })
+        |> Jsont.Object.mem "remove_from"
+             (Openapi_runtime.lenient [] (Jsont.list Firewall_resource.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.remove_from)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~remove_from () = { remove_from }
 end
@@ -132,12 +141,14 @@ module Set_rules_body = struct
   type t = { rules : Rule.t list }
 
   let jsont =
-    Jsont.Object.map ~kind:"Set_rules_body" (fun rules -> { rules })
-    |> Jsont.Object.mem "rules"
-         (Openapi_runtime.lenient [] (Jsont.list Rule.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.rules)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Set_rules_body" (fun rules -> { rules })
+        |> Jsont.Object.mem "rules"
+             (Openapi_runtime.lenient [] (Jsont.list Rule.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.rules)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~rules () = { rules }
 end

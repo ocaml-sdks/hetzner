@@ -19,11 +19,13 @@ module Get_response = struct
   type t = { load_balancer_type : Load_balancer_type.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response" (fun load_balancer_type ->
-        { load_balancer_type })
-    |> Jsont.Object.mem "load_balancer_type" Load_balancer_type.jsont
-         ~enc:(fun (r : t) -> r.load_balancer_type)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_response" (fun load_balancer_type ->
+             { load_balancer_type })
+        |> Jsont.Object.mem "load_balancer_type" Load_balancer_type.jsont
+             ~enc:(fun (r : t) -> r.load_balancer_type)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~load_balancer_type () = { load_balancer_type }
 end

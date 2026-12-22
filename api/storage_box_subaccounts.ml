@@ -16,12 +16,15 @@ module List_response = struct
   type t = { subaccounts : Subaccount.t list }
 
   let jsont =
-    Jsont.Object.map ~kind:"List_response" (fun subaccounts -> { subaccounts })
-    |> Jsont.Object.mem "subaccounts"
-         (Openapi_runtime.lenient [] (Jsont.list Subaccount.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.subaccounts)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"List_response" (fun subaccounts ->
+             { subaccounts })
+        |> Jsont.Object.mem "subaccounts"
+             (Openapi_runtime.lenient [] (Jsont.list Subaccount.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.subaccounts)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~subaccounts () = { subaccounts }
 end
@@ -55,7 +58,10 @@ module List_sort_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Create_body_access_settings = struct
@@ -68,37 +74,39 @@ module Create_body_access_settings = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_body_access_settings"
-      (fun
-        reachable_externally
-        samba_enabled
-        ssh_enabled
-        webdav_enabled
-        readonly
-      ->
-        {
-          reachable_externally;
-          samba_enabled;
-          ssh_enabled;
-          webdav_enabled;
-          readonly;
-        })
-    |> Jsont.Object.mem "reachable_externally" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.reachable_externally)
-    |> Jsont.Object.mem "samba_enabled" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.samba_enabled)
-    |> Jsont.Object.mem "ssh_enabled" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ssh_enabled)
-    |> Jsont.Object.mem "webdav_enabled" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.webdav_enabled)
-    |> Jsont.Object.mem "readonly" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.readonly)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_body_access_settings"
+           (fun
+             reachable_externally
+             samba_enabled
+             ssh_enabled
+             webdav_enabled
+             readonly
+           ->
+             {
+               reachable_externally;
+               samba_enabled;
+               ssh_enabled;
+               webdav_enabled;
+               readonly;
+             })
+        |> Jsont.Object.mem "reachable_externally" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.reachable_externally)
+        |> Jsont.Object.mem "samba_enabled" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.samba_enabled)
+        |> Jsont.Object.mem "ssh_enabled" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ssh_enabled)
+        |> Jsont.Object.mem "webdav_enabled" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.webdav_enabled)
+        |> Jsont.Object.mem "readonly" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.readonly)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?reachable_externally ?samba_enabled ?ssh_enabled ?webdav_enabled
       ?readonly () =
@@ -122,29 +130,39 @@ module Create_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_body"
-      (fun home_directory password access_settings name description labels ->
-        { home_directory; password; access_settings; name; description; labels })
-    |> Jsont.Object.mem "home_directory"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.home_directory)
-    |> Jsont.Object.mem "password" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.password)
-    |> Jsont.Object.mem "access_settings"
-         (Jsont.option Create_body_access_settings.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.access_settings)
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "description" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.description)
-    |> Jsont.Object.mem "labels"
-         (Jsont.option (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_body"
+           (fun
+             home_directory password access_settings name description labels ->
+             {
+               home_directory;
+               password;
+               access_settings;
+               name;
+               description;
+               labels;
+             })
+        |> Jsont.Object.mem "home_directory"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.home_directory)
+        |> Jsont.Object.mem "password" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.password)
+        |> Jsont.Object.mem "access_settings"
+             (Jsont.option Create_body_access_settings.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.access_settings)
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "description" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.description)
+        |> Jsont.Object.mem "labels"
+             (Jsont.option (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~home_directory ~password ?access_settings ?name ?description ?labels
       () =
@@ -155,14 +173,17 @@ module Create_response_subaccount = struct
   type t = { id : int64; storage_box : int64 }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_response_subaccount" (fun id storage_box ->
-        { id; storage_box })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "storage_box"
-         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
-         ~enc:(fun (r : t) -> r.storage_box)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_response_subaccount"
+           (fun id storage_box -> { id; storage_box })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "storage_box"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.storage_box)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~storage_box () = { id; storage_box }
 end
@@ -171,12 +192,14 @@ module Create_response = struct
   type t = { subaccount : Create_response_subaccount.t; action : Action.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_response" (fun subaccount action ->
-        { subaccount; action })
-    |> Jsont.Object.mem "subaccount" Create_response_subaccount.jsont
-         ~enc:(fun (r : t) -> r.subaccount)
-    |> Jsont.Object.mem "action" Action.jsont ~enc:(fun (r : t) -> r.action)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_response" (fun subaccount action ->
+             { subaccount; action })
+        |> Jsont.Object.mem "subaccount" Create_response_subaccount.jsont
+             ~enc:(fun (r : t) -> r.subaccount)
+        |> Jsont.Object.mem "action" Action.jsont ~enc:(fun (r : t) -> r.action)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~subaccount ~action () = { subaccount; action }
 end
@@ -185,10 +208,13 @@ module Get_response = struct
   type t = { subaccount : Subaccount.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response" (fun subaccount -> { subaccount })
-    |> Jsont.Object.mem "subaccount" Subaccount.jsont ~enc:(fun (r : t) ->
-        r.subaccount)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_response" (fun subaccount ->
+             { subaccount })
+        |> Jsont.Object.mem "subaccount" Subaccount.jsont ~enc:(fun (r : t) ->
+            r.subaccount)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~subaccount () = { subaccount }
 end
@@ -201,19 +227,21 @@ module Update_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_body" (fun name description labels ->
-        { name; description; labels })
-    |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "description" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.description)
-    |> Jsont.Object.mem "labels"
-         (Jsont.option (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_body" (fun name description labels ->
+             { name; description; labels })
+        |> Jsont.Object.mem "name" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "description" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.description)
+        |> Jsont.Object.mem "labels"
+             (Jsont.option (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?name ?description ?labels () = { name; description; labels }
 end

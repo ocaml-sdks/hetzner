@@ -40,25 +40,30 @@ module Server_status = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Server_status" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Server_status" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Server_public_net_ipv4 = struct
   type t = { id : int64 option; ip : string; blocked : bool; dns_ptr : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Server_public_net_ipv4"
-      (fun id ip blocked dns_ptr -> { id; ip; blocked; dns_ptr })
-    |> Jsont.Object.mem "id" (Jsont.option Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "ip" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.ip)
-    |> Jsont.Object.mem "blocked" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.blocked)
-    |> Jsont.Object.mem "dns_ptr" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.dns_ptr)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Server_public_net_ipv4"
+           (fun id ip blocked dns_ptr -> { id; ip; blocked; dns_ptr })
+        |> Jsont.Object.mem "id" (Jsont.option Openapi_runtime.int64)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "ip" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.ip)
+        |> Jsont.Object.mem "blocked" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.blocked)
+        |> Jsont.Object.mem "dns_ptr" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.dns_ptr)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ~ip ~blocked ~dns_ptr () = { id; ip; blocked; dns_ptr }
 end
@@ -67,13 +72,15 @@ module Server_public_net_ipv6_dns_ptr_item = struct
   type t = { ip : string; dns_ptr : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Server_public_net_ipv6_dns_ptr_item"
-      (fun ip dns_ptr -> { ip; dns_ptr })
-    |> Jsont.Object.mem "ip" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.ip)
-    |> Jsont.Object.mem "dns_ptr" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.dns_ptr)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Server_public_net_ipv6_dns_ptr_item"
+           (fun ip dns_ptr -> { ip; dns_ptr })
+        |> Jsont.Object.mem "ip" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.ip)
+        |> Jsont.Object.mem "dns_ptr" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.dns_ptr)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~ip ~dns_ptr () = { ip; dns_ptr }
 end
@@ -87,20 +94,23 @@ module Server_public_net_ipv6 = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Server_public_net_ipv6"
-      (fun id ip blocked dns_ptr -> { id; ip; blocked; dns_ptr })
-    |> Jsont.Object.mem "id" (Jsont.option Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "ip" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.ip)
-    |> Jsont.Object.mem "blocked" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.blocked)
-    |> Jsont.Object.mem "dns_ptr"
-         (Jsont.option (Jsont.list Server_public_net_ipv6_dns_ptr_item.jsont))
-         ~dec_absent:Stdlib.Option.None
-         ~enc:(fun (r : t) -> r.dns_ptr)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Server_public_net_ipv6"
+           (fun id ip blocked dns_ptr -> { id; ip; blocked; dns_ptr })
+        |> Jsont.Object.mem "id" (Jsont.option Openapi_runtime.int64)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "ip" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.ip)
+        |> Jsont.Object.mem "blocked" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.blocked)
+        |> Jsont.Object.mem "dns_ptr"
+             (Jsont.option
+                (Jsont.list Server_public_net_ipv6_dns_ptr_item.jsont))
+             ~dec_absent:Stdlib.Option.None
+             ~enc:(fun (r : t) -> r.dns_ptr)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ~ip ~blocked ?dns_ptr () = { id; ip; blocked; dns_ptr }
 end
@@ -119,8 +129,10 @@ module Server_public_net_firewall_status = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Server_public_net_firewall_status" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Server_public_net_firewall_status" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Server_public_net_firewall = struct
@@ -130,16 +142,18 @@ module Server_public_net_firewall = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Server_public_net_firewall" (fun id status ->
-        { id; status })
-    |> Jsont.Object.mem "id" (Jsont.option Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "status"
-         (Jsont.option Server_public_net_firewall_status.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Server_public_net_firewall" (fun id status ->
+             { id; status })
+        |> Jsont.Object.mem "id" (Jsont.option Openapi_runtime.int64)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "status"
+             (Jsont.option Server_public_net_firewall_status.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?status () = { id; status }
 end
@@ -153,22 +167,24 @@ module Server_public_net = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Server_public_net"
-      (fun ipv4 ipv6 floating_ips firewalls ->
-        { ipv4; ipv6; floating_ips; firewalls })
-    |> Jsont.Object.mem "ipv4" (Jsont.option Server_public_net_ipv4.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.ipv4)
-    |> Jsont.Object.mem "ipv6" (Jsont.option Server_public_net_ipv6.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.ipv6)
-    |> Jsont.Object.mem "floating_ips"
-         (Openapi_runtime.lenient [] (Jsont.list Openapi_runtime.int64))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.floating_ips)
-    |> Jsont.Object.mem "firewalls"
-         (Jsont.option (Jsont.list Server_public_net_firewall.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.firewalls)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Server_public_net"
+           (fun ipv4 ipv6 floating_ips firewalls ->
+             { ipv4; ipv6; floating_ips; firewalls })
+        |> Jsont.Object.mem "ipv4" (Jsont.option Server_public_net_ipv4.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.ipv4)
+        |> Jsont.Object.mem "ipv6" (Jsont.option Server_public_net_ipv6.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.ipv6)
+        |> Jsont.Object.mem "floating_ips"
+             (Openapi_runtime.lenient [] (Jsont.list Openapi_runtime.int64))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.floating_ips)
+        |> Jsont.Object.mem "firewalls"
+             (Jsont.option (Jsont.list Server_public_net_firewall.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.firewalls)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?ipv4 ?ipv6 ~floating_ips ?firewalls () =
     { ipv4; ipv6; floating_ips; firewalls }
@@ -183,23 +199,25 @@ module Server_private_net_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Server_private_net_item"
-      (fun network ip alias_ips mac_address ->
-        { network; ip; alias_ips; mac_address })
-    |> Jsont.Object.mem "network" (Jsont.option Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.network)
-    |> Jsont.Object.mem "ip" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ip)
-    |> Jsont.Object.mem "alias_ips"
-         (Jsont.option (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.alias_ips)
-    |> Jsont.Object.mem "mac_address" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.mac_address)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Server_private_net_item"
+           (fun network ip alias_ips mac_address ->
+             { network; ip; alias_ips; mac_address })
+        |> Jsont.Object.mem "network" (Jsont.option Openapi_runtime.int64)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.network)
+        |> Jsont.Object.mem "ip" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ip)
+        |> Jsont.Object.mem "alias_ips"
+             (Jsont.option (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.alias_ips)
+        |> Jsont.Object.mem "mac_address" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.mac_address)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?network ?ip ?alias_ips ?mac_address () =
     { network; ip; alias_ips; mac_address }
@@ -209,13 +227,15 @@ module Server_protection = struct
   type t = { delete : bool; rebuild : bool }
 
   let jsont =
-    Jsont.Object.map ~kind:"Server_protection" (fun delete rebuild ->
-        { delete; rebuild })
-    |> Jsont.Object.mem "delete" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.delete)
-    |> Jsont.Object.mem "rebuild" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.rebuild)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Server_protection" (fun delete rebuild ->
+             { delete; rebuild })
+        |> Jsont.Object.mem "delete" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.delete)
+        |> Jsont.Object.mem "rebuild" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.rebuild)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~delete ~rebuild () = { delete; rebuild }
 end
@@ -247,115 +267,123 @@ module Server = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Server"
-      (fun
-        id
-        name
-        status
-        created
-        public_net
-        private_net
-        server_type
-        location
-        image
-        iso
-        rescue_enabled
-        locked
-        backup_window
-        outgoing_traffic
-        ingoing_traffic
-        included_traffic
-        protection
-        labels
-        volumes
-        load_balancers
-        primary_disk_size
-        placement_group
-      ->
-        {
-          id;
-          name;
-          status;
-          created;
-          public_net;
-          private_net;
-          server_type;
-          location;
-          image;
-          iso;
-          rescue_enabled;
-          locked;
-          backup_window;
-          outgoing_traffic;
-          ingoing_traffic;
-          included_traffic;
-          protection;
-          labels;
-          volumes;
-          load_balancers;
-          primary_disk_size;
-          placement_group;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "status" Server_status.jsont ~enc:(fun (r : t) ->
-        r.status)
-    |> Jsont.Object.mem "created"
-         (Openapi_runtime.optional Openapi_runtime.date_time)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.created)
-    |> Jsont.Object.mem "public_net" Server_public_net.jsont
-         ~enc:(fun (r : t) -> r.public_net)
-    |> Jsont.Object.mem "private_net"
-         (Openapi_runtime.lenient [] (Jsont.list Server_private_net_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.private_net)
-    |> Jsont.Object.mem "server_type" Schemas_c9138d44.Server_type.jsont
-         ~enc:(fun (r : t) -> r.server_type)
-    |> Jsont.Object.mem "location" Schemas_24e36e53.Location.jsont
-         ~enc:(fun (r : t) -> r.location)
-    |> Jsont.Object.mem "image" (Jsont.option Schemas_3ae6fb51.Image.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.image)
-    |> Jsont.Object.mem "iso" (Jsont.option Schemas_ab9e1504.Iso.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.iso)
-    |> Jsont.Object.mem "rescue_enabled"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.rescue_enabled)
-    |> Jsont.Object.mem "locked" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.locked)
-    |> Jsont.Object.mem "backup_window" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.backup_window)
-    |> Jsont.Object.mem "outgoing_traffic" (Jsont.option Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.outgoing_traffic)
-    |> Jsont.Object.mem "ingoing_traffic" (Jsont.option Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.ingoing_traffic)
-    |> Jsont.Object.mem "included_traffic" (Jsont.option Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.included_traffic)
-    |> Jsont.Object.mem "protection" Server_protection.jsont
-         ~enc:(fun (r : t) -> r.protection)
-    |> Jsont.Object.mem "labels"
-         (Openapi_runtime.lenient Openapi_runtime.String_map.empty
-            (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Openapi_runtime.String_map.empty
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.mem "volumes"
-         (Jsont.option (Jsont.list Openapi_runtime.int64))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.volumes)
-    |> Jsont.Object.mem "load_balancers"
-         (Jsont.option (Jsont.list Openapi_runtime.int64))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.load_balancers)
-    |> Jsont.Object.mem "primary_disk_size"
-         (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
-         ~enc:(fun (r : t) -> r.primary_disk_size)
-    |> Jsont.Object.mem "placement_group"
-         (Jsont.option Schemas_0f409f5a.Placement_group.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.placement_group)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Server"
+           (fun
+             id
+             name
+             status
+             created
+             public_net
+             private_net
+             server_type
+             location
+             image
+             iso
+             rescue_enabled
+             locked
+             backup_window
+             outgoing_traffic
+             ingoing_traffic
+             included_traffic
+             protection
+             labels
+             volumes
+             load_balancers
+             primary_disk_size
+             placement_group
+           ->
+             {
+               id;
+               name;
+               status;
+               created;
+               public_net;
+               private_net;
+               server_type;
+               location;
+               image;
+               iso;
+               rescue_enabled;
+               locked;
+               backup_window;
+               outgoing_traffic;
+               ingoing_traffic;
+               included_traffic;
+               protection;
+               labels;
+               volumes;
+               load_balancers;
+               primary_disk_size;
+               placement_group;
+             })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "status" Server_status.jsont ~enc:(fun (r : t) ->
+            r.status)
+        |> Jsont.Object.mem "created"
+             (Openapi_runtime.optional Openapi_runtime.date_time)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.created)
+        |> Jsont.Object.mem "public_net" Server_public_net.jsont
+             ~enc:(fun (r : t) -> r.public_net)
+        |> Jsont.Object.mem "private_net"
+             (Openapi_runtime.lenient []
+                (Jsont.list Server_private_net_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.private_net)
+        |> Jsont.Object.mem "server_type" Schemas_c9138d44.Server_type.jsont
+             ~enc:(fun (r : t) -> r.server_type)
+        |> Jsont.Object.mem "location" Schemas_24e36e53.Location.jsont
+             ~enc:(fun (r : t) -> r.location)
+        |> Jsont.Object.mem "image" (Jsont.option Schemas_3ae6fb51.Image.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.image)
+        |> Jsont.Object.mem "iso" (Jsont.option Schemas_ab9e1504.Iso.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.iso)
+        |> Jsont.Object.mem "rescue_enabled"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.rescue_enabled)
+        |> Jsont.Object.mem "locked" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.locked)
+        |> Jsont.Object.mem "backup_window" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
+               r.backup_window)
+        |> Jsont.Object.mem "outgoing_traffic"
+             (Jsont.option Openapi_runtime.int64) ~dec_absent:Stdlib.Option.None
+             ~enc:(fun (r : t) -> r.outgoing_traffic)
+        |> Jsont.Object.mem "ingoing_traffic"
+             (Jsont.option Openapi_runtime.int64) ~dec_absent:Stdlib.Option.None
+             ~enc:(fun (r : t) -> r.ingoing_traffic)
+        |> Jsont.Object.mem "included_traffic"
+             (Jsont.option Openapi_runtime.int64) ~dec_absent:Stdlib.Option.None
+             ~enc:(fun (r : t) -> r.included_traffic)
+        |> Jsont.Object.mem "protection" Server_protection.jsont
+             ~enc:(fun (r : t) -> r.protection)
+        |> Jsont.Object.mem "labels"
+             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
+                (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Openapi_runtime.String_map.empty
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.mem "volumes"
+             (Jsont.option (Jsont.list Openapi_runtime.int64))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.volumes)
+        |> Jsont.Object.mem "load_balancers"
+             (Jsont.option (Jsont.list Openapi_runtime.int64))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.load_balancers)
+        |> Jsont.Object.mem "primary_disk_size"
+             (Openapi_runtime.lenient 0. Jsont.number) ~dec_absent:0.
+             ~enc:(fun (r : t) -> r.primary_disk_size)
+        |> Jsont.Object.mem "placement_group"
+             (Jsont.option Schemas_0f409f5a.Placement_group.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.placement_group)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~name ~status ?created ~public_net ~private_net ~server_type
       ~location ?image ?iso ~rescue_enabled ~locked ?backup_window

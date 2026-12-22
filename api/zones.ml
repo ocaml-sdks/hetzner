@@ -40,7 +40,9 @@ module List_mode = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_mode" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_mode" ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module List_sort_item = struct
@@ -81,7 +83,10 @@ module List_sort_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Create_body_primary_nameservers_item_tsig_algorithm = struct
@@ -100,8 +105,10 @@ module Create_body_primary_nameservers_item_tsig_algorithm = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Create_body_primary_nameservers_item_tsig_algorithm"
-      ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Create_body_primary_nameservers_item_tsig_algorithm"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Create_body_primary_nameservers_item = struct
@@ -114,22 +121,25 @@ module Create_body_primary_nameservers_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_body_primary_nameservers_item"
-      (fun address port tsig_key tsig_algorithm ->
-        { address; port; tsig_key; tsig_algorithm })
-    |> Jsont.Object.mem "address" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.address)
-    |> Jsont.Object.mem "port" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.port)
-    |> Jsont.Object.mem "tsig_key" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.tsig_key)
-    |> Jsont.Object.mem "tsig_algorithm"
-         (Jsont.option Create_body_primary_nameservers_item_tsig_algorithm.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.tsig_algorithm)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_body_primary_nameservers_item"
+           (fun address port tsig_key tsig_algorithm ->
+             { address; port; tsig_key; tsig_algorithm })
+        |> Jsont.Object.mem "address" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.address)
+        |> Jsont.Object.mem "port" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.port)
+        |> Jsont.Object.mem "tsig_key" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.tsig_key)
+        |> Jsont.Object.mem "tsig_algorithm"
+             (Jsont.option
+                Create_body_primary_nameservers_item_tsig_algorithm.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.tsig_algorithm)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~address ?port ?tsig_key ?tsig_algorithm () =
     { address; port; tsig_key; tsig_algorithm }
@@ -194,8 +204,10 @@ module Create_body_rrsets_item_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Create_body_rrsets_item_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Create_body_rrsets_item_type" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Create_body_rrsets_item = struct
@@ -208,25 +220,28 @@ module Create_body_rrsets_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_body_rrsets_item"
-      (fun name type_ ttl records labels ->
-        { name; type_; ttl; records; labels })
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "type" Create_body_rrsets_item_type.jsont
-         ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "ttl" (Openapi_runtime.nullable Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ttl)
-    |> Jsont.Object.mem "records"
-         (Openapi_runtime.lenient [] (Jsont.list Record.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.records)
-    |> Jsont.Object.mem "labels"
-         (Jsont.option (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_body_rrsets_item"
+           (fun name type_ ttl records labels ->
+             { name; type_; ttl; records; labels })
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "type" Create_body_rrsets_item_type.jsont
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "ttl"
+             (Openapi_runtime.nullable Openapi_runtime.int64)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ttl)
+        |> Jsont.Object.mem "records"
+             (Openapi_runtime.lenient [] (Jsont.list Record.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.records)
+        |> Jsont.Object.mem "labels"
+             (Jsont.option (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~name ~type_ ?ttl ~records ?labels () =
     {
@@ -250,31 +265,34 @@ module Create_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_body"
-      (fun name mode ttl labels primary_nameservers rrsets zonefile ->
-        { name; mode; ttl; labels; primary_nameservers; rrsets; zonefile })
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "mode" List_mode.jsont ~enc:(fun (r : t) -> r.mode)
-    |> Jsont.Object.mem "ttl" (Jsont.option Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ttl)
-    |> Jsont.Object.mem "labels"
-         (Jsont.option (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.mem "primary_nameservers"
-         (Jsont.option (Jsont.list Create_body_primary_nameservers_item.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.primary_nameservers)
-    |> Jsont.Object.mem "rrsets"
-         (Jsont.option (Jsont.list Create_body_rrsets_item.jsont))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.rrsets)
-    |> Jsont.Object.mem "zonefile" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.zonefile)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_body"
+           (fun name mode ttl labels primary_nameservers rrsets zonefile ->
+             { name; mode; ttl; labels; primary_nameservers; rrsets; zonefile })
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "mode" List_mode.jsont ~enc:(fun (r : t) -> r.mode)
+        |> Jsont.Object.mem "ttl" (Jsont.option Openapi_runtime.int64)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ttl)
+        |> Jsont.Object.mem "labels"
+             (Jsont.option (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.mem "primary_nameservers"
+             (Jsont.option
+                (Jsont.list Create_body_primary_nameservers_item.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.primary_nameservers)
+        |> Jsont.Object.mem "rrsets"
+             (Jsont.option (Jsont.list Create_body_rrsets_item.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.rrsets)
+        |> Jsont.Object.mem "zonefile" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.zonefile)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~name ~mode ?ttl ?labels ?primary_nameservers ?rrsets ?zonefile () =
     { name; mode; ttl; labels; primary_nameservers; rrsets; zonefile }
@@ -284,11 +302,13 @@ module Create_response = struct
   type t = { zone : Zone.t; action : Action.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Create_response" (fun zone action ->
-        { zone; action })
-    |> Jsont.Object.mem "zone" Zone.jsont ~enc:(fun (r : t) -> r.zone)
-    |> Jsont.Object.mem "action" Action.jsont ~enc:(fun (r : t) -> r.action)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Create_response" (fun zone action ->
+             { zone; action })
+        |> Jsont.Object.mem "zone" Zone.jsont ~enc:(fun (r : t) -> r.zone)
+        |> Jsont.Object.mem "action" Action.jsont ~enc:(fun (r : t) -> r.action)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~zone ~action () = { zone; action }
 end
@@ -297,9 +317,11 @@ module Get_response = struct
   type t = { zone : Zone.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response" (fun zone -> { zone })
-    |> Jsont.Object.mem "zone" Zone.jsont ~enc:(fun (r : t) -> r.zone)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_response" (fun zone -> { zone })
+        |> Jsont.Object.mem "zone" Zone.jsont ~enc:(fun (r : t) -> r.zone)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~zone () = { zone }
 end
@@ -308,12 +330,14 @@ module Update_body = struct
   type t = { labels : string Openapi_runtime.String_map.t option }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_body" (fun labels -> { labels })
-    |> Jsont.Object.mem "labels"
-         (Jsont.option (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_body" (fun labels -> { labels })
+        |> Jsont.Object.mem "labels"
+             (Jsont.option (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?labels () = { labels }
 end
@@ -324,11 +348,13 @@ module Get_zonefile_response = struct
   type t = { zonefile : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_zonefile_response" (fun zonefile ->
-        { zonefile })
-    |> Jsont.Object.mem "zonefile" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.zonefile)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_zonefile_response" (fun zonefile ->
+             { zonefile })
+        |> Jsont.Object.mem "zonefile" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.zonefile)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~zonefile () = { zonefile }
 end

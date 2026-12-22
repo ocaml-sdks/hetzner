@@ -32,6 +32,6 @@
 (package
  (name hetzner-api-async)
  (synopsis "Run Hetzner's API operations with Async")
- (description "openapi-async (libcurl) with Hetzner's base URLs, token, retry rules and pages, and the wait for actions.")
+ (description "openapi-async with Hetzner's base URLs, token, retry rules and pages, and the wait for actions. A program links openapi-async\'s backend too: openapi-async-curl, with libcurl.")
  (tags (hetzner cloud async))
  (depends (ocaml (>= 5.1)) dune (hetzner-api (= :version)) (openapi-runtime (>= 0.1.0)) (openapi-async (>= 0.1.0)) (async_kernel (>= v0.16))))

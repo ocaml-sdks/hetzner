@@ -9,8 +9,10 @@ module Floating_ip_type = struct
   let to_string = function Ipv4 -> "ipv4" | Ipv6 -> "ipv6" | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Floating_ip_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Floating_ip_type" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Floating_ip = struct
@@ -30,68 +32,71 @@ module Floating_ip = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Floating_ip"
-      (fun
-        id
-        name
-        description
-        ip
-        type_
-        server
-        dns_ptr
-        home_location
-        blocked
-        protection
-        labels
-        created
-      ->
-        {
-          id;
-          name;
-          description;
-          ip;
-          type_;
-          server;
-          dns_ptr;
-          home_location;
-          blocked;
-          protection;
-          labels;
-          created;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "description" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.description)
-    |> Jsont.Object.mem "ip" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.ip)
-    |> Jsont.Object.mem "type" Floating_ip_type.jsont ~enc:(fun (r : t) ->
-        r.type_)
-    |> Jsont.Object.mem "server" (Jsont.option Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.server)
-    |> Jsont.Object.mem "dns_ptr"
-         (Openapi_runtime.lenient []
-            (Jsont.list Schemas_f35ac8c1.Primary_ip_dns_ptr_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.dns_ptr)
-    |> Jsont.Object.mem "home_location" Schemas_24e36e53.Location.jsont
-         ~enc:(fun (r : t) -> r.home_location)
-    |> Jsont.Object.mem "blocked" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.blocked)
-    |> Jsont.Object.mem "protection" Schemas_4f044cc1.Zone_protection.jsont
-         ~enc:(fun (r : t) -> r.protection)
-    |> Jsont.Object.mem "labels"
-         (Openapi_runtime.lenient Openapi_runtime.String_map.empty
-            (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Openapi_runtime.String_map.empty
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.mem "created"
-         (Openapi_runtime.optional Openapi_runtime.date_time)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.created)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Floating_ip"
+           (fun
+             id
+             name
+             description
+             ip
+             type_
+             server
+             dns_ptr
+             home_location
+             blocked
+             protection
+             labels
+             created
+           ->
+             {
+               id;
+               name;
+               description;
+               ip;
+               type_;
+               server;
+               dns_ptr;
+               home_location;
+               blocked;
+               protection;
+               labels;
+               created;
+             })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "description" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.description)
+        |> Jsont.Object.mem "ip" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.ip)
+        |> Jsont.Object.mem "type" Floating_ip_type.jsont ~enc:(fun (r : t) ->
+            r.type_)
+        |> Jsont.Object.mem "server" (Jsont.option Openapi_runtime.int64)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.server)
+        |> Jsont.Object.mem "dns_ptr"
+             (Openapi_runtime.lenient []
+                (Jsont.list Schemas_f35ac8c1.Primary_ip_dns_ptr_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.dns_ptr)
+        |> Jsont.Object.mem "home_location" Schemas_24e36e53.Location.jsont
+             ~enc:(fun (r : t) -> r.home_location)
+        |> Jsont.Object.mem "blocked" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.blocked)
+        |> Jsont.Object.mem "protection" Schemas_4f044cc1.Zone_protection.jsont
+             ~enc:(fun (r : t) -> r.protection)
+        |> Jsont.Object.mem "labels"
+             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
+                (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Openapi_runtime.String_map.empty
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.mem "created"
+             (Openapi_runtime.optional Openapi_runtime.date_time)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.created)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~name ?description ~ip ~type_ ?server ~dns_ptr ~home_location
       ~blocked ~protection ~labels ?created () =

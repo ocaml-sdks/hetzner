@@ -12,12 +12,14 @@ module Change_home_directory_body = struct
   type t = { home_directory : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Change_home_directory_body" (fun home_directory ->
-        { home_directory })
-    |> Jsont.Object.mem "home_directory"
-         (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
-         ~enc:(fun (r : t) -> r.home_directory)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Change_home_directory_body"
+           (fun home_directory -> { home_directory })
+        |> Jsont.Object.mem "home_directory"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.home_directory)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~home_directory () = { home_directory }
 end
@@ -26,10 +28,13 @@ module Reset_password_body = struct
   type t = { password : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Reset_password_body" (fun password -> { password })
-    |> Jsont.Object.mem "password" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.password)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Reset_password_body" (fun password ->
+             { password })
+        |> Jsont.Object.mem "password" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.password)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~password () = { password }
 end
@@ -44,37 +49,39 @@ module Update_access_settings_body = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Update_access_settings_body"
-      (fun
-        readonly
-        reachable_externally
-        samba_enabled
-        ssh_enabled
-        webdav_enabled
-      ->
-        {
-          readonly;
-          reachable_externally;
-          samba_enabled;
-          ssh_enabled;
-          webdav_enabled;
-        })
-    |> Jsont.Object.mem "readonly" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.readonly)
-    |> Jsont.Object.mem "reachable_externally" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.reachable_externally)
-    |> Jsont.Object.mem "samba_enabled" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.samba_enabled)
-    |> Jsont.Object.mem "ssh_enabled" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.ssh_enabled)
-    |> Jsont.Object.mem "webdav_enabled" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.webdav_enabled)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Update_access_settings_body"
+           (fun
+             readonly
+             reachable_externally
+             samba_enabled
+             ssh_enabled
+             webdav_enabled
+           ->
+             {
+               readonly;
+               reachable_externally;
+               samba_enabled;
+               ssh_enabled;
+               webdav_enabled;
+             })
+        |> Jsont.Object.mem "readonly" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.readonly)
+        |> Jsont.Object.mem "reachable_externally" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.reachable_externally)
+        |> Jsont.Object.mem "samba_enabled" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.samba_enabled)
+        |> Jsont.Object.mem "ssh_enabled" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.ssh_enabled)
+        |> Jsont.Object.mem "webdav_enabled" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.webdav_enabled)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?readonly ?reachable_externally ?samba_enabled ?ssh_enabled
       ?webdav_enabled () =

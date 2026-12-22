@@ -50,17 +50,23 @@ module List_sort_item = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"List_sort_item" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Get_response = struct
   type t = { server_type : Server_type.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response" (fun server_type -> { server_type })
-    |> Jsont.Object.mem "server_type" Server_type.jsont ~enc:(fun (r : t) ->
-        r.server_type)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_response" (fun server_type ->
+             { server_type })
+        |> Jsont.Object.mem "server_type" Server_type.jsont ~enc:(fun (r : t) ->
+            r.server_type)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~server_type () = { server_type }
 end

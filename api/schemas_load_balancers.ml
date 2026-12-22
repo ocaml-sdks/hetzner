@@ -11,17 +11,19 @@ module Load_balancer_public_net_ipv4 = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Load_balancer_public_net_ipv4"
-      (fun id ip blocked dns_ptr -> { id; ip; blocked; dns_ptr })
-    |> Jsont.Object.mem "id" (Jsont.option Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "ip" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.ip)
-    |> Jsont.Object.mem "blocked" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.blocked)
-    |> Jsont.Object.mem "dns_ptr" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.dns_ptr)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Load_balancer_public_net_ipv4"
+           (fun id ip blocked dns_ptr -> { id; ip; blocked; dns_ptr })
+        |> Jsont.Object.mem "id" (Jsont.option Openapi_runtime.int64)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "ip" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.ip)
+        |> Jsont.Object.mem "blocked" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.blocked)
+        |> Jsont.Object.mem "dns_ptr" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.dns_ptr)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?ip ~blocked ?dns_ptr () = { id; ip; blocked; dns_ptr }
 end
@@ -35,17 +37,19 @@ module Load_balancer_public_net_ipv6 = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Load_balancer_public_net_ipv6"
-      (fun id ip blocked dns_ptr -> { id; ip; blocked; dns_ptr })
-    |> Jsont.Object.mem "id" (Jsont.option Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "ip" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.ip)
-    |> Jsont.Object.mem "blocked" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.blocked)
-    |> Jsont.Object.mem "dns_ptr" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.dns_ptr)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Load_balancer_public_net_ipv6"
+           (fun id ip blocked dns_ptr -> { id; ip; blocked; dns_ptr })
+        |> Jsont.Object.mem "id" (Jsont.option Openapi_runtime.int64)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "ip" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.ip)
+        |> Jsont.Object.mem "blocked" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.blocked)
+        |> Jsont.Object.mem "dns_ptr" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.dns_ptr)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?id ?ip ~blocked ?dns_ptr () = { id; ip; blocked; dns_ptr }
 end
@@ -58,15 +62,17 @@ module Load_balancer_public_net = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Load_balancer_public_net" (fun enabled ipv4 ipv6 ->
-        { enabled; ipv4; ipv6 })
-    |> Jsont.Object.mem "enabled" (Openapi_runtime.lenient false Jsont.bool)
-         ~dec_absent:false ~enc:(fun (r : t) -> r.enabled)
-    |> Jsont.Object.mem "ipv4" Load_balancer_public_net_ipv4.jsont
-         ~enc:(fun (r : t) -> r.ipv4)
-    |> Jsont.Object.mem "ipv6" Load_balancer_public_net_ipv6.jsont
-         ~enc:(fun (r : t) -> r.ipv6)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Load_balancer_public_net"
+           (fun enabled ipv4 ipv6 -> { enabled; ipv4; ipv6 })
+        |> Jsont.Object.mem "enabled" (Openapi_runtime.lenient false Jsont.bool)
+             ~dec_absent:false ~enc:(fun (r : t) -> r.enabled)
+        |> Jsont.Object.mem "ipv4" Load_balancer_public_net_ipv4.jsont
+             ~enc:(fun (r : t) -> r.ipv4)
+        |> Jsont.Object.mem "ipv6" Load_balancer_public_net_ipv6.jsont
+             ~enc:(fun (r : t) -> r.ipv6)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~enabled ~ipv4 ~ipv6 () = { enabled; ipv4; ipv6 }
 end
@@ -75,14 +81,16 @@ module Load_balancer_private_net_item = struct
   type t = { network : int64; ip : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Load_balancer_private_net_item" (fun network ip ->
-        { network; ip })
-    |> Jsont.Object.mem "network"
-         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
-         ~enc:(fun (r : t) -> r.network)
-    |> Jsont.Object.mem "ip" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.ip)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Load_balancer_private_net_item"
+           (fun network ip -> { network; ip })
+        |> Jsont.Object.mem "network"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.network)
+        |> Jsont.Object.mem "ip" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.ip)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~network ~ip () = { network; ip }
 end
@@ -94,8 +102,10 @@ module Load_balancer_service_health_check_protocol = struct
   let to_string = function Tcp -> "tcp" | Http -> "http" | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Load_balancer_service_health_check_protocol" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Load_balancer_service_health_check_protocol"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Load_balancer_service_health_check_http = struct
@@ -108,24 +118,26 @@ module Load_balancer_service_health_check_http = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Load_balancer_service_health_check_http"
-      (fun domain path response status_codes tls ->
-        { domain; path; response; status_codes; tls })
-    |> Jsont.Object.mem "domain" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.domain)
-    |> Jsont.Object.mem "path" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.path)
-    |> Jsont.Object.mem "response" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.response)
-    |> Jsont.Object.mem "status_codes"
-         (Jsont.option (Jsont.list Jsont.string))
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.status_codes)
-    |> Jsont.Object.mem "tls" (Jsont.option Jsont.bool)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.tls)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Load_balancer_service_health_check_http"
+           (fun domain path response status_codes tls ->
+             { domain; path; response; status_codes; tls })
+        |> Jsont.Object.mem "domain" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.domain)
+        |> Jsont.Object.mem "path" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.path)
+        |> Jsont.Object.mem "response" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.response)
+        |> Jsont.Object.mem "status_codes"
+             (Jsont.option (Jsont.list Jsont.string))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.status_codes)
+        |> Jsont.Object.mem "tls" (Jsont.option Jsont.bool)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.tls)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?domain ~path ?response ?status_codes ?tls () =
     { domain; path; response; status_codes; tls }
@@ -142,25 +154,27 @@ module Load_balancer_service_health_check = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Load_balancer_service_health_check"
-      (fun protocol port interval timeout retries http ->
-        { protocol; port; interval; timeout; retries; http })
-    |> Jsont.Object.mem "protocol"
-         Load_balancer_service_health_check_protocol.jsont ~enc:(fun (r : t) ->
-           r.protocol)
-    |> Jsont.Object.mem "port" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.port)
-    |> Jsont.Object.mem "interval" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.interval)
-    |> Jsont.Object.mem "timeout" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.timeout)
-    |> Jsont.Object.mem "retries" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.retries)
-    |> Jsont.Object.mem "http"
-         (Jsont.option Load_balancer_service_health_check_http.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.http)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Load_balancer_service_health_check"
+           (fun protocol port interval timeout retries http ->
+             { protocol; port; interval; timeout; retries; http })
+        |> Jsont.Object.mem "protocol"
+             Load_balancer_service_health_check_protocol.jsont
+             ~enc:(fun (r : t) -> r.protocol)
+        |> Jsont.Object.mem "port" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.port)
+        |> Jsont.Object.mem "interval" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.interval)
+        |> Jsont.Object.mem "timeout" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.timeout)
+        |> Jsont.Object.mem "retries" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.retries)
+        |> Jsont.Object.mem "http"
+             (Jsont.option Load_balancer_service_health_check_http.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.http)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~protocol ~port ~interval ~timeout ~retries ?http () =
     { protocol; port; interval; timeout; retries; http }
@@ -175,21 +189,24 @@ module Load_balancer_service_http_config = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Load_balancer_service_http_config"
-      (fun cookie_name cookie_lifetime timeout_idle sticky_sessions ->
-        { cookie_name; cookie_lifetime; timeout_idle; sticky_sessions })
-    |> Jsont.Object.mem "cookie_name"
-         (Openapi_runtime.lenient "HCLBSTICKY" Jsont.string)
-         ~dec_absent:"HCLBSTICKY" ~enc:(fun (r : t) -> r.cookie_name)
-    |> Jsont.Object.mem "cookie_lifetime"
-         (Openapi_runtime.lenient 300 Jsont.int) ~dec_absent:300
-         ~enc:(fun (r : t) -> r.cookie_lifetime)
-    |> Jsont.Object.mem "timeout_idle" (Openapi_runtime.lenient 50 Jsont.int)
-         ~dec_absent:50 ~enc:(fun (r : t) -> r.timeout_idle)
-    |> Jsont.Object.mem "sticky_sessions"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.sticky_sessions)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Load_balancer_service_http_config"
+           (fun cookie_name cookie_lifetime timeout_idle sticky_sessions ->
+             { cookie_name; cookie_lifetime; timeout_idle; sticky_sessions })
+        |> Jsont.Object.mem "cookie_name"
+             (Openapi_runtime.lenient "HCLBSTICKY" Jsont.string)
+             ~dec_absent:"HCLBSTICKY" ~enc:(fun (r : t) -> r.cookie_name)
+        |> Jsont.Object.mem "cookie_lifetime"
+             (Openapi_runtime.lenient 300 Jsont.int) ~dec_absent:300
+             ~enc:(fun (r : t) -> r.cookie_lifetime)
+        |> Jsont.Object.mem "timeout_idle"
+             (Openapi_runtime.lenient 50 Jsont.int) ~dec_absent:50
+             ~enc:(fun (r : t) -> r.timeout_idle)
+        |> Jsont.Object.mem "sticky_sessions"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.sticky_sessions)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?(cookie_name = "HCLBSTICKY") ?(cookie_lifetime = 300)
       ?(timeout_idle = 50) ?(sticky_sessions = false) () =
@@ -200,11 +217,13 @@ module Load_balancer_service_http_protocol = struct
   type t = { http : Load_balancer_service_http_config.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Load_balancer_service_http_protocol" (fun http ->
-        { http })
-    |> Jsont.Object.mem "http" Load_balancer_service_http_config.jsont
-         ~enc:(fun (r : t) -> r.http)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Load_balancer_service_http_protocol"
+           (fun http -> { http })
+        |> Jsont.Object.mem "http" Load_balancer_service_http_config.jsont
+             ~enc:(fun (r : t) -> r.http)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~http () = { http }
 end
@@ -220,42 +239,45 @@ module Load_balancer_service_https_config = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Load_balancer_service_https_config"
-      (fun
-        cookie_name
-        cookie_lifetime
-        timeout_idle
-        certificates
-        redirect_http
-        sticky_sessions
-      ->
-        {
-          cookie_name;
-          cookie_lifetime;
-          timeout_idle;
-          certificates;
-          redirect_http;
-          sticky_sessions;
-        })
-    |> Jsont.Object.mem "cookie_name"
-         (Openapi_runtime.lenient "HCLBSTICKY" Jsont.string)
-         ~dec_absent:"HCLBSTICKY" ~enc:(fun (r : t) -> r.cookie_name)
-    |> Jsont.Object.mem "cookie_lifetime"
-         (Openapi_runtime.lenient 300 Jsont.int) ~dec_absent:300
-         ~enc:(fun (r : t) -> r.cookie_lifetime)
-    |> Jsont.Object.mem "timeout_idle" (Openapi_runtime.lenient 50 Jsont.int)
-         ~dec_absent:50 ~enc:(fun (r : t) -> r.timeout_idle)
-    |> Jsont.Object.mem "certificates"
-         (Openapi_runtime.lenient [] (Jsont.list Openapi_runtime.int64))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.certificates)
-    |> Jsont.Object.mem "redirect_http"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.redirect_http)
-    |> Jsont.Object.mem "sticky_sessions"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.sticky_sessions)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Load_balancer_service_https_config"
+           (fun
+             cookie_name
+             cookie_lifetime
+             timeout_idle
+             certificates
+             redirect_http
+             sticky_sessions
+           ->
+             {
+               cookie_name;
+               cookie_lifetime;
+               timeout_idle;
+               certificates;
+               redirect_http;
+               sticky_sessions;
+             })
+        |> Jsont.Object.mem "cookie_name"
+             (Openapi_runtime.lenient "HCLBSTICKY" Jsont.string)
+             ~dec_absent:"HCLBSTICKY" ~enc:(fun (r : t) -> r.cookie_name)
+        |> Jsont.Object.mem "cookie_lifetime"
+             (Openapi_runtime.lenient 300 Jsont.int) ~dec_absent:300
+             ~enc:(fun (r : t) -> r.cookie_lifetime)
+        |> Jsont.Object.mem "timeout_idle"
+             (Openapi_runtime.lenient 50 Jsont.int) ~dec_absent:50
+             ~enc:(fun (r : t) -> r.timeout_idle)
+        |> Jsont.Object.mem "certificates"
+             (Openapi_runtime.lenient [] (Jsont.list Openapi_runtime.int64))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.certificates)
+        |> Jsont.Object.mem "redirect_http"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.redirect_http)
+        |> Jsont.Object.mem "sticky_sessions"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.sticky_sessions)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ?(cookie_name = "HCLBSTICKY") ?(cookie_lifetime = 300)
       ?(timeout_idle = 50) ~certificates ?(redirect_http = false)
@@ -274,11 +296,13 @@ module Load_balancer_service_https_protocol = struct
   type t = { http : Load_balancer_service_https_config.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Load_balancer_service_https_protocol" (fun http ->
-        { http })
-    |> Jsont.Object.mem "http" Load_balancer_service_https_config.jsont
-         ~enc:(fun (r : t) -> r.http)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Load_balancer_service_https_protocol"
+           (fun http -> { http })
+        |> Jsont.Object.mem "http" Load_balancer_service_https_config.jsont
+             ~enc:(fun (r : t) -> r.http)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~http () = { http }
 end
@@ -299,56 +323,81 @@ module Load_balancer_service = struct
   }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"protocol" in
-    let known = [ "tcp"; "http"; "https" ] in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Tcp =
-      Jsont.Object.Case.map (Stdlib.Option.Some "tcp")
-        (Jsont.Object.map ~kind:"tcp" ()
-        |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-        ~dec:(fun () -> Tcp)
-    in
-    let case_Http =
-      Jsont.Object.Case.map (Stdlib.Option.Some "http")
-        Load_balancer_service_http_protocol.jsont ~dec:(fun x -> Http x)
-    in
-    let case_Https =
-      Jsont.Object.Case.map (Stdlib.Option.Some "https")
-        Load_balancer_service_https_protocol.jsont ~dec:(fun x -> Https x)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Load_balancer_service"
-      (fun listen_port destination_port proxyprotocol health_check protocol ->
-        { listen_port; destination_port; proxyprotocol; health_check; protocol })
-    |> Jsont.Object.mem "listen_port" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.listen_port)
-    |> Jsont.Object.mem "destination_port" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.destination_port)
-    |> Jsont.Object.mem "proxyprotocol"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.proxyprotocol)
-    |> Jsont.Object.mem "health_check" Load_balancer_service_health_check.jsont
-         ~enc:(fun (r : t) -> r.health_check)
-    |> Jsont.Object.case_mem "protocol"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.protocol)
-         ~enc_case:(function
-           | Tcp -> Jsont.Object.Case.value case_Tcp ()
-           | Http x -> Jsont.Object.Case.value case_Http x
-           | Https x -> Jsont.Object.Case.value case_Https x
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.
-           [ make case_Tcp; make case_Http; make case_Https; make case_other ]
-    |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"protocol" in
+         let known = [ "tcp"; "http"; "https" ] in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_Tcp =
+           Jsont.Object.Case.map (Stdlib.Option.Some "tcp")
+             (Jsont.Object.map ~kind:"tcp" ()
+             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
+             ~dec:(fun () -> Tcp)
+         in
+         let case_Http =
+           Jsont.Object.Case.map (Stdlib.Option.Some "http")
+             (object_codec Load_balancer_service_http_protocol.jsont)
+             ~dec:(fun x -> Http x)
+         in
+         let case_Https =
+           Jsont.Object.Case.map (Stdlib.Option.Some "https")
+             (object_codec Load_balancer_service_https_protocol.jsont)
+             ~dec:(fun x -> Https x)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map ~kind:"Load_balancer_service"
+           (fun
+             listen_port destination_port proxyprotocol health_check protocol ->
+             {
+               listen_port;
+               destination_port;
+               proxyprotocol;
+               health_check;
+               protocol;
+             })
+         |> Jsont.Object.mem "listen_port" (Openapi_runtime.lenient 0 Jsont.int)
+              ~dec_absent:0 ~enc:(fun (r : t) -> r.listen_port)
+         |> Jsont.Object.mem "destination_port"
+              (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+              ~enc:(fun (r : t) -> r.destination_port)
+         |> Jsont.Object.mem "proxyprotocol"
+              (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+              ~enc:(fun (r : t) -> r.proxyprotocol)
+         |> Jsont.Object.mem "health_check"
+              Load_balancer_service_health_check.jsont ~enc:(fun (r : t) ->
+                r.health_check)
+         |> Jsont.Object.case_mem "protocol"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.protocol)
+              ~enc_case:(function
+                | Tcp -> Jsont.Object.Case.value case_Tcp ()
+                | Http x -> Jsont.Object.Case.value case_Http x
+                | Https x -> Jsont.Object.Case.value case_Https x
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [
+                  make case_Tcp;
+                  make case_Http;
+                  make case_Https;
+                  make case_other;
+                ]
+         |> Jsont.Object.finish))
 
   let make ~listen_port ~destination_port ~proxyprotocol ~health_check ~protocol
       () =
@@ -359,13 +408,16 @@ module Load_balancer_target_server = struct
   type t = { id : int64; ip : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Load_balancer_target_server" (fun id ip ->
-        { id; ip })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "ip" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.ip)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Load_balancer_target_server" (fun id ip ->
+             { id; ip })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "ip" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.ip)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~ip () = { id; ip }
 end
@@ -386,8 +438,10 @@ module Load_balancer_target_target_health_status_item_status = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Load_balancer_target_target_health_status_item_status"
-      ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Load_balancer_target_target_health_status_item_status"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Load_balancer_target_target_health_status_item_detail = struct
@@ -419,8 +473,10 @@ module Load_balancer_target_target_health_status_item_detail = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Load_balancer_target_target_health_status_item_detail"
-      ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Load_balancer_target_target_health_status_item_detail"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Load_balancer_target_target_health_status_item = struct
@@ -432,23 +488,25 @@ module Load_balancer_target_target_health_status_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Load_balancer_target_target_health_status_item"
-      (fun listen_port status detail http_status_code ->
-        { listen_port; status; detail; http_status_code })
-    |> Jsont.Object.mem "listen_port" (Openapi_runtime.lenient 0 Jsont.int)
-         ~dec_absent:0 ~enc:(fun (r : t) -> r.listen_port)
-    |> Jsont.Object.mem "status"
-         Load_balancer_target_target_health_status_item_status.jsont
-         ~enc:(fun (r : t) -> r.status)
-    |> Jsont.Object.mem "detail"
-         (Jsont.option
-            Load_balancer_target_target_health_status_item_detail.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.detail)
-    |> Jsont.Object.mem "http_status_code" (Jsont.option Jsont.int)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.http_status_code)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Load_balancer_target_target_health_status_item"
+           (fun listen_port status detail http_status_code ->
+             { listen_port; status; detail; http_status_code })
+        |> Jsont.Object.mem "listen_port" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.listen_port)
+        |> Jsont.Object.mem "status"
+             Load_balancer_target_target_health_status_item_status.jsont
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.mem "detail"
+             (Jsont.option
+                Load_balancer_target_target_health_status_item_detail.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.detail)
+        |> Jsont.Object.mem "http_status_code" (Jsont.option Jsont.int)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.http_status_code)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~listen_port ~status ?detail ?http_status_code () =
     { listen_port; status; detail; http_status_code }
@@ -462,20 +520,22 @@ module Load_balancer_target_type_server = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Load_balancer_target_type_server"
-      (fun server health_status use_private_ip ->
-        { server; health_status; use_private_ip })
-    |> Jsont.Object.mem "server" Load_balancer_target_server.jsont
-         ~enc:(fun (r : t) -> r.server)
-    |> Jsont.Object.mem "health_status"
-         (Openapi_runtime.lenient []
-            (Jsont.list Load_balancer_target_target_health_status_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.health_status)
-    |> Jsont.Object.mem "use_private_ip"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.use_private_ip)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Load_balancer_target_type_server"
+           (fun server health_status use_private_ip ->
+             { server; health_status; use_private_ip })
+        |> Jsont.Object.mem "server" Load_balancer_target_server.jsont
+             ~enc:(fun (r : t) -> r.server)
+        |> Jsont.Object.mem "health_status"
+             (Openapi_runtime.lenient []
+                (Jsont.list Load_balancer_target_target_health_status_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.health_status)
+        |> Jsont.Object.mem "use_private_ip"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.use_private_ip)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~server ~health_status ?(use_private_ip = false) () =
     { server; health_status; use_private_ip }
@@ -490,22 +550,24 @@ module Load_balancer_target_target = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Load_balancer_target_target"
-      (fun type_ server health_status use_private_ip ->
-        { type_; server; health_status; use_private_ip })
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "server" Load_balancer_target_server.jsont
-         ~enc:(fun (r : t) -> r.server)
-    |> Jsont.Object.mem "health_status"
-         (Openapi_runtime.lenient []
-            (Jsont.list Load_balancer_target_target_health_status_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.health_status)
-    |> Jsont.Object.mem "use_private_ip"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.use_private_ip)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Load_balancer_target_target"
+           (fun type_ server health_status use_private_ip ->
+             { type_; server; health_status; use_private_ip })
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "server" Load_balancer_target_server.jsont
+             ~enc:(fun (r : t) -> r.server)
+        |> Jsont.Object.mem "health_status"
+             (Openapi_runtime.lenient []
+                (Jsont.list Load_balancer_target_target_health_status_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.health_status)
+        |> Jsont.Object.mem "use_private_ip"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.use_private_ip)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~type_ ~server ~health_status ?(use_private_ip = false) () =
     { type_; server; health_status; use_private_ip }
@@ -519,21 +581,23 @@ module Load_balancer_target_type_label_selector = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Load_balancer_target_type_label_selector"
-      (fun label_selector targets use_private_ip ->
-        { label_selector; targets; use_private_ip })
-    |> Jsont.Object.mem "label_selector"
-         Schemas_08106ff9.Load_balancer_target_label_selector.jsont
-         ~enc:(fun (r : t) -> r.label_selector)
-    |> Jsont.Object.mem "targets"
-         (Openapi_runtime.lenient []
-            (Jsont.list Load_balancer_target_target.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.targets)
-    |> Jsont.Object.mem "use_private_ip"
-         (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
-         ~enc:(fun (r : t) -> r.use_private_ip)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Load_balancer_target_type_label_selector"
+           (fun label_selector targets use_private_ip ->
+             { label_selector; targets; use_private_ip })
+        |> Jsont.Object.mem "label_selector"
+             Schemas_08106ff9.Load_balancer_target_label_selector.jsont
+             ~enc:(fun (r : t) -> r.label_selector)
+        |> Jsont.Object.mem "targets"
+             (Openapi_runtime.lenient []
+                (Jsont.list Load_balancer_target_target.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.targets)
+        |> Jsont.Object.mem "use_private_ip"
+             (Openapi_runtime.lenient false Jsont.bool) ~dec_absent:false
+             ~enc:(fun (r : t) -> r.use_private_ip)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~label_selector ~targets ?(use_private_ip = false) () =
     { label_selector; targets; use_private_ip }
@@ -546,16 +610,18 @@ module Load_balancer_target_type_ip = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Load_balancer_target_type_ip"
-      (fun ip health_status -> { ip; health_status })
-    |> Jsont.Object.mem "ip" Schemas_08106ff9.Load_balancer_target_ip.jsont
-         ~enc:(fun (r : t) -> r.ip)
-    |> Jsont.Object.mem "health_status"
-         (Openapi_runtime.lenient []
-            (Jsont.list Load_balancer_target_target_health_status_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.health_status)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Load_balancer_target_type_ip"
+           (fun ip health_status -> { ip; health_status })
+        |> Jsont.Object.mem "ip" Schemas_08106ff9.Load_balancer_target_ip.jsont
+             ~enc:(fun (r : t) -> r.ip)
+        |> Jsont.Object.mem "health_status"
+             (Openapi_runtime.lenient []
+                (Jsont.list Load_balancer_target_target_health_status_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.health_status)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~ip ~health_status () = { ip; health_status }
 end
@@ -570,49 +636,61 @@ module Load_balancer_target = struct
   type t = { type_ : case }
 
   let jsont =
-    let tagged = Openapi_runtime.Tagged.create ~name:"type" in
-    let known = [ "server"; "label_selector"; "ip" ] in
-    let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-    let case_Server =
-      Jsont.Object.Case.map (Stdlib.Option.Some "server")
-        Load_balancer_target_type_server.jsont ~dec:(fun x -> Server x)
-    in
-    let case_Label_selector =
-      Jsont.Object.Case.map (Stdlib.Option.Some "label_selector")
-        Load_balancer_target_type_label_selector.jsont ~dec:(fun x ->
-          Label_selector x)
-    in
-    let case_Ip =
-      Jsont.Object.Case.map (Stdlib.Option.Some "ip")
-        Load_balancer_target_type_ip.jsont ~dec:(fun x -> Ip x)
-    in
-    let case_other =
-      Jsont.Object.Case.map Stdlib.Option.None
-        (Jsont.Object.map Stdlib.Fun.id
-        |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-        |> Jsont.Object.finish)
-        ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-    in
-    Jsont.Object.map ~kind:"Load_balancer_target" (fun type_ -> { type_ })
-    |> Jsont.Object.case_mem "type"
-         (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-         ~tag_compare
-         ~enc:(fun (r : t) -> r.type_)
-         ~enc_case:(function
-           | Server x -> Jsont.Object.Case.value case_Server x
-           | Label_selector x -> Jsont.Object.Case.value case_Label_selector x
-           | Ip x -> Jsont.Object.Case.value case_Ip x
-           | Other j ->
-               Jsont.Object.Case.value case_other
-                 (Openapi_runtime.Tagged.encode_other tagged j))
-         Jsont.Object.Case.
-           [
-             make case_Server;
-             make case_Label_selector;
-             make case_Ip;
-             make case_other;
-           ]
-    |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (let tagged = Openapi_runtime.Tagged.create ~name:"type" in
+         let known = [ "server"; "label_selector"; "ip" ] in
+         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
+         let rec object_codec : type a. a Jsont.t -> a Jsont.t =
+          fun t ->
+           match Jsont.Repr.of_t t with
+           | Jsont.Repr.Rec l ->
+               object_codec (Jsont.Repr.unsafe_to_t (Stdlib.Lazy.force l))
+           | _ -> t
+         in
+         let case_Server =
+           Jsont.Object.Case.map (Stdlib.Option.Some "server")
+             (object_codec Load_balancer_target_type_server.jsont)
+             ~dec:(fun x -> Server x)
+         in
+         let case_Label_selector =
+           Jsont.Object.Case.map (Stdlib.Option.Some "label_selector")
+             (object_codec Load_balancer_target_type_label_selector.jsont)
+             ~dec:(fun x -> Label_selector x)
+         in
+         let case_Ip =
+           Jsont.Object.Case.map (Stdlib.Option.Some "ip")
+             (object_codec Load_balancer_target_type_ip.jsont) ~dec:(fun x ->
+               Ip x)
+         in
+         let case_other =
+           Jsont.Object.Case.map Stdlib.Option.None
+             (Jsont.Object.map Stdlib.Fun.id
+             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
+             |> Jsont.Object.finish)
+             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
+         in
+         Jsont.Object.map ~kind:"Load_balancer_target" (fun type_ -> { type_ })
+         |> Jsont.Object.case_mem "type"
+              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
+              ~tag_compare
+              ~enc:(fun (r : t) -> r.type_)
+              ~enc_case:(function
+                | Server x -> Jsont.Object.Case.value case_Server x
+                | Label_selector x ->
+                    Jsont.Object.Case.value case_Label_selector x
+                | Ip x -> Jsont.Object.Case.value case_Ip x
+                | Other j ->
+                    Jsont.Object.Case.value case_other
+                      (Openapi_runtime.Tagged.encode_other tagged j))
+              Jsont.Object.Case.
+                [
+                  make case_Server;
+                  make case_Label_selector;
+                  make case_Ip;
+                  make case_other;
+                ]
+         |> Jsont.Object.finish))
 
   let make ~type_ () = { type_ }
 end
@@ -631,18 +709,23 @@ module Load_balancer_algorithm_type = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Load_balancer_algorithm_type" ~dec:of_string ~enc:to_string
-      Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Load_balancer_algorithm_type" ~dec:of_string
+           ~enc:to_string Jsont.string))
 end
 
 module Load_balancer_algorithm = struct
   type t = { type_ : Load_balancer_algorithm_type.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Load_balancer_algorithm" (fun type_ -> { type_ })
-    |> Jsont.Object.mem "type" Load_balancer_algorithm_type.jsont
-         ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Load_balancer_algorithm" (fun type_ ->
+             { type_ })
+        |> Jsont.Object.mem "type" Load_balancer_algorithm_type.jsont
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~type_ () = { type_ }
 end
@@ -667,86 +750,93 @@ module Load_balancer = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Load_balancer"
-      (fun
-        id
-        name
-        public_net
-        private_net
-        location
-        load_balancer_type
-        protection
-        labels
-        created
-        services
-        targets
-        algorithm
-        outgoing_traffic
-        ingoing_traffic
-        included_traffic
-      ->
-        {
-          id;
-          name;
-          public_net;
-          private_net;
-          location;
-          load_balancer_type;
-          protection;
-          labels;
-          created;
-          services;
-          targets;
-          algorithm;
-          outgoing_traffic;
-          ingoing_traffic;
-          included_traffic;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "public_net" Load_balancer_public_net.jsont
-         ~enc:(fun (r : t) -> r.public_net)
-    |> Jsont.Object.mem "private_net"
-         (Openapi_runtime.lenient []
-            (Jsont.list Load_balancer_private_net_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.private_net)
-    |> Jsont.Object.mem "location" Schemas_24e36e53.Location.jsont
-         ~enc:(fun (r : t) -> r.location)
-    |> Jsont.Object.mem "load_balancer_type"
-         Schemas_00082825.Load_balancer_type.jsont ~enc:(fun (r : t) ->
-           r.load_balancer_type)
-    |> Jsont.Object.mem "protection" Schemas_4f044cc1.Zone_protection.jsont
-         ~enc:(fun (r : t) -> r.protection)
-    |> Jsont.Object.mem "labels"
-         (Openapi_runtime.lenient Openapi_runtime.String_map.empty
-            (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Openapi_runtime.String_map.empty
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.mem "created"
-         (Openapi_runtime.optional Openapi_runtime.date_time)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.created)
-    |> Jsont.Object.mem "services"
-         (Openapi_runtime.lenient [] (Jsont.list Load_balancer_service.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.services)
-    |> Jsont.Object.mem "targets"
-         (Openapi_runtime.lenient [] (Jsont.list Load_balancer_target.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.targets)
-    |> Jsont.Object.mem "algorithm" Load_balancer_algorithm.jsont
-         ~enc:(fun (r : t) -> r.algorithm)
-    |> Jsont.Object.mem "outgoing_traffic" (Jsont.option Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.outgoing_traffic)
-    |> Jsont.Object.mem "ingoing_traffic" (Jsont.option Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.ingoing_traffic)
-    |> Jsont.Object.mem "included_traffic"
-         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
-         ~enc:(fun (r : t) -> r.included_traffic)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Load_balancer"
+           (fun
+             id
+             name
+             public_net
+             private_net
+             location
+             load_balancer_type
+             protection
+             labels
+             created
+             services
+             targets
+             algorithm
+             outgoing_traffic
+             ingoing_traffic
+             included_traffic
+           ->
+             {
+               id;
+               name;
+               public_net;
+               private_net;
+               location;
+               load_balancer_type;
+               protection;
+               labels;
+               created;
+               services;
+               targets;
+               algorithm;
+               outgoing_traffic;
+               ingoing_traffic;
+               included_traffic;
+             })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "public_net" Load_balancer_public_net.jsont
+             ~enc:(fun (r : t) -> r.public_net)
+        |> Jsont.Object.mem "private_net"
+             (Openapi_runtime.lenient []
+                (Jsont.list Load_balancer_private_net_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.private_net)
+        |> Jsont.Object.mem "location" Schemas_24e36e53.Location.jsont
+             ~enc:(fun (r : t) -> r.location)
+        |> Jsont.Object.mem "load_balancer_type"
+             Schemas_00082825.Load_balancer_type.jsont ~enc:(fun (r : t) ->
+               r.load_balancer_type)
+        |> Jsont.Object.mem "protection" Schemas_4f044cc1.Zone_protection.jsont
+             ~enc:(fun (r : t) -> r.protection)
+        |> Jsont.Object.mem "labels"
+             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
+                (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Openapi_runtime.String_map.empty
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.mem "created"
+             (Openapi_runtime.optional Openapi_runtime.date_time)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.created)
+        |> Jsont.Object.mem "services"
+             (Openapi_runtime.lenient []
+                (Jsont.list Load_balancer_service.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.services)
+        |> Jsont.Object.mem "targets"
+             (Openapi_runtime.lenient []
+                (Jsont.list Load_balancer_target.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.targets)
+        |> Jsont.Object.mem "algorithm" Load_balancer_algorithm.jsont
+             ~enc:(fun (r : t) -> r.algorithm)
+        |> Jsont.Object.mem "outgoing_traffic"
+             (Jsont.option Openapi_runtime.int64) ~dec_absent:Stdlib.Option.None
+             ~enc:(fun (r : t) -> r.outgoing_traffic)
+        |> Jsont.Object.mem "ingoing_traffic"
+             (Jsont.option Openapi_runtime.int64) ~dec_absent:Stdlib.Option.None
+             ~enc:(fun (r : t) -> r.ingoing_traffic)
+        |> Jsont.Object.mem "included_traffic"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.included_traffic)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~name ~public_net ~private_net ~location ~load_balancer_type
       ~protection ~labels ?created ~services ~targets ~algorithm

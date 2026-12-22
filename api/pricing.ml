@@ -9,22 +9,27 @@ module Get_response_pricing_primary_ips_item_type = struct
   let to_string = function Ipv4 -> "ipv4" | Ipv6 -> "ipv6" | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Get_response_pricing_primary_ips_item_type" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Get_response_pricing_primary_ips_item_type"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Get_response_pricing_primary_ips_item_prices_item_price_hourly = struct
   type t = { net : string; gross : string }
 
   let jsont =
-    Jsont.Object.map
-      ~kind:"Get_response_pricing_primary_ips_item_prices_item_price_hourly"
-      (fun net gross -> { net; gross })
-    |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
-    |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:
+             "Get_response_pricing_primary_ips_item_prices_item_price_hourly"
+           (fun net gross -> { net; gross })
+        |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
+        |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~net ~gross () = { net; gross }
 end
@@ -33,14 +38,17 @@ module Get_response_pricing_primary_ips_item_prices_item_price_monthly = struct
   type t = { net : string; gross : string }
 
   let jsont =
-    Jsont.Object.map
-      ~kind:"Get_response_pricing_primary_ips_item_prices_item_price_monthly"
-      (fun net gross -> { net; gross })
-    |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
-    |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:
+             "Get_response_pricing_primary_ips_item_prices_item_price_monthly"
+           (fun net gross -> { net; gross })
+        |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
+        |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~net ~gross () = { net; gross }
 end
@@ -55,18 +63,21 @@ module Get_response_pricing_primary_ips_item_prices_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response_pricing_primary_ips_item_prices_item"
-      (fun location price_hourly price_monthly ->
-        { location; price_hourly; price_monthly })
-    |> Jsont.Object.mem "location" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.location)
-    |> Jsont.Object.mem "price_hourly"
-         Get_response_pricing_primary_ips_item_prices_item_price_hourly.jsont
-         ~enc:(fun (r : t) -> r.price_hourly)
-    |> Jsont.Object.mem "price_monthly"
-         Get_response_pricing_primary_ips_item_prices_item_price_monthly.jsont
-         ~enc:(fun (r : t) -> r.price_monthly)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Get_response_pricing_primary_ips_item_prices_item"
+           (fun location price_hourly price_monthly ->
+             { location; price_hourly; price_monthly })
+        |> Jsont.Object.mem "location" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.location)
+        |> Jsont.Object.mem "price_hourly"
+             Get_response_pricing_primary_ips_item_prices_item_price_hourly
+             .jsont ~enc:(fun (r : t) -> r.price_hourly)
+        |> Jsont.Object.mem "price_monthly"
+             Get_response_pricing_primary_ips_item_prices_item_price_monthly
+             .jsont ~enc:(fun (r : t) -> r.price_monthly)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~location ~price_hourly ~price_monthly () =
     { location; price_hourly; price_monthly }
@@ -79,16 +90,20 @@ module Get_response_pricing_primary_ips_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response_pricing_primary_ips_item"
-      (fun type_ prices -> { type_; prices })
-    |> Jsont.Object.mem "type" Get_response_pricing_primary_ips_item_type.jsont
-         ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "prices"
-         (Openapi_runtime.lenient []
-            (Jsont.list Get_response_pricing_primary_ips_item_prices_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.prices)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_response_pricing_primary_ips_item"
+           (fun type_ prices -> { type_; prices })
+        |> Jsont.Object.mem "type"
+             Get_response_pricing_primary_ips_item_type.jsont
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "prices"
+             (Openapi_runtime.lenient []
+                (Jsont.list
+                   Get_response_pricing_primary_ips_item_prices_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.prices)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~type_ ~prices () = { type_; prices }
 end
@@ -100,8 +115,10 @@ module Get_response_pricing_floating_ips_item_type = struct
   let to_string = function Ipv4 -> "ipv4" | Ipv6 -> "ipv6" | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Get_response_pricing_floating_ips_item_type" ~dec:of_string
-      ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Get_response_pricing_floating_ips_item_type"
+           ~dec:of_string ~enc:to_string Jsont.string))
 end
 
 module Get_response_pricing_floating_ips_item_prices_item = struct
@@ -112,14 +129,17 @@ module Get_response_pricing_floating_ips_item_prices_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response_pricing_floating_ips_item_prices_item"
-      (fun location price_monthly -> { location; price_monthly })
-    |> Jsont.Object.mem "location" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.location)
-    |> Jsont.Object.mem "price_monthly"
-         Get_response_pricing_primary_ips_item_prices_item_price_monthly.jsont
-         ~enc:(fun (r : t) -> r.price_monthly)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Get_response_pricing_floating_ips_item_prices_item"
+           (fun location price_monthly -> { location; price_monthly })
+        |> Jsont.Object.mem "location" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.location)
+        |> Jsont.Object.mem "price_monthly"
+             Get_response_pricing_primary_ips_item_prices_item_price_monthly
+             .jsont ~enc:(fun (r : t) -> r.price_monthly)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~location ~price_monthly () = { location; price_monthly }
 end
@@ -131,16 +151,20 @@ module Get_response_pricing_floating_ips_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response_pricing_floating_ips_item"
-      (fun type_ prices -> { type_; prices })
-    |> Jsont.Object.mem "type" Get_response_pricing_floating_ips_item_type.jsont
-         ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.mem "prices"
-         (Openapi_runtime.lenient []
-            (Jsont.list Get_response_pricing_floating_ips_item_prices_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.prices)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_response_pricing_floating_ips_item"
+           (fun type_ prices -> { type_; prices })
+        |> Jsont.Object.mem "type"
+             Get_response_pricing_floating_ips_item_type.jsont
+             ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.mem "prices"
+             (Openapi_runtime.lenient []
+                (Jsont.list
+                   Get_response_pricing_floating_ips_item_prices_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.prices)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~type_ ~prices () = { type_; prices }
 end
@@ -149,13 +173,15 @@ module Get_response_pricing_image_price_per_gb_month = struct
   type t = { net : string; gross : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response_pricing_image_price_per_gb_month"
-      (fun net gross -> { net; gross })
-    |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
-    |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_response_pricing_image_price_per_gb_month"
+           (fun net gross -> { net; gross })
+        |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
+        |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~net ~gross () = { net; gross }
 end
@@ -166,12 +192,14 @@ module Get_response_pricing_image = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response_pricing_image"
-      (fun price_per_gb_month -> { price_per_gb_month })
-    |> Jsont.Object.mem "price_per_gb_month"
-         Get_response_pricing_image_price_per_gb_month.jsont
-         ~enc:(fun (r : t) -> r.price_per_gb_month)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_response_pricing_image"
+           (fun price_per_gb_month -> { price_per_gb_month })
+        |> Jsont.Object.mem "price_per_gb_month"
+             Get_response_pricing_image_price_per_gb_month.jsont
+             ~enc:(fun (r : t) -> r.price_per_gb_month)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~price_per_gb_month () = { price_per_gb_month }
 end
@@ -180,13 +208,15 @@ module Get_response_pricing_volume_price_per_gb_month = struct
   type t = { net : string; gross : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response_pricing_volume_price_per_gb_month"
-      (fun net gross -> { net; gross })
-    |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
-    |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_response_pricing_volume_price_per_gb_month"
+           (fun net gross -> { net; gross })
+        |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
+        |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~net ~gross () = { net; gross }
 end
@@ -197,12 +227,14 @@ module Get_response_pricing_volume = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response_pricing_volume"
-      (fun price_per_gb_month -> { price_per_gb_month })
-    |> Jsont.Object.mem "price_per_gb_month"
-         Get_response_pricing_volume_price_per_gb_month.jsont
-         ~enc:(fun (r : t) -> r.price_per_gb_month)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_response_pricing_volume"
+           (fun price_per_gb_month -> { price_per_gb_month })
+        |> Jsont.Object.mem "price_per_gb_month"
+             Get_response_pricing_volume_price_per_gb_month.jsont
+             ~enc:(fun (r : t) -> r.price_per_gb_month)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~price_per_gb_month () = { price_per_gb_month }
 end
@@ -211,11 +243,14 @@ module Get_response_pricing_server_backup = struct
   type t = { percentage : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response_pricing_server_backup"
-      (fun percentage -> { percentage })
-    |> Jsont.Object.mem "percentage" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.percentage)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_response_pricing_server_backup"
+           (fun percentage -> { percentage })
+        |> Jsont.Object.mem "percentage"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.percentage)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~percentage () = { percentage }
 end
@@ -225,15 +260,17 @@ struct
   type t = { net : string; gross : string }
 
   let jsont =
-    Jsont.Object.map
-      ~kind:
-        "Get_response_pricing_server_types_item_prices_item_price_per_tb_traffic"
-      (fun net gross -> { net; gross })
-    |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
-    |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:
+             "Get_response_pricing_server_types_item_prices_item_price_per_tb_traffic"
+           (fun net gross -> { net; gross })
+        |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
+        |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~net ~gross () = { net; gross }
 end
@@ -251,36 +288,39 @@ module Get_response_pricing_server_types_item_prices_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response_pricing_server_types_item_prices_item"
-      (fun
-        location
-        price_hourly
-        price_monthly
-        included_traffic
-        price_per_tb_traffic
-      ->
-        {
-          location;
-          price_hourly;
-          price_monthly;
-          included_traffic;
-          price_per_tb_traffic;
-        })
-    |> Jsont.Object.mem "location" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.location)
-    |> Jsont.Object.mem "price_hourly"
-         Get_response_pricing_primary_ips_item_prices_item_price_hourly.jsont
-         ~enc:(fun (r : t) -> r.price_hourly)
-    |> Jsont.Object.mem "price_monthly"
-         Get_response_pricing_primary_ips_item_prices_item_price_monthly.jsont
-         ~enc:(fun (r : t) -> r.price_monthly)
-    |> Jsont.Object.mem "included_traffic"
-         (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
-         ~enc:(fun (r : t) -> r.included_traffic)
-    |> Jsont.Object.mem "price_per_tb_traffic"
-         Get_response_pricing_server_types_item_prices_item_price_per_tb_traffic
-         .jsont ~enc:(fun (r : t) -> r.price_per_tb_traffic)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map
+           ~kind:"Get_response_pricing_server_types_item_prices_item"
+           (fun
+             location
+             price_hourly
+             price_monthly
+             included_traffic
+             price_per_tb_traffic
+           ->
+             {
+               location;
+               price_hourly;
+               price_monthly;
+               included_traffic;
+               price_per_tb_traffic;
+             })
+        |> Jsont.Object.mem "location" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.location)
+        |> Jsont.Object.mem "price_hourly"
+             Get_response_pricing_primary_ips_item_prices_item_price_hourly
+             .jsont ~enc:(fun (r : t) -> r.price_hourly)
+        |> Jsont.Object.mem "price_monthly"
+             Get_response_pricing_primary_ips_item_prices_item_price_monthly
+             .jsont ~enc:(fun (r : t) -> r.price_monthly)
+        |> Jsont.Object.mem "included_traffic"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.included_traffic)
+        |> Jsont.Object.mem "price_per_tb_traffic"
+             Get_response_pricing_server_types_item_prices_item_price_per_tb_traffic
+             .jsont ~enc:(fun (r : t) -> r.price_per_tb_traffic)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~location ~price_hourly ~price_monthly ~included_traffic
       ~price_per_tb_traffic () =
@@ -301,18 +341,22 @@ module Get_response_pricing_server_types_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response_pricing_server_types_item"
-      (fun id name prices -> { id; name; prices })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "prices"
-         (Openapi_runtime.lenient []
-            (Jsont.list Get_response_pricing_server_types_item_prices_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.prices)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_response_pricing_server_types_item"
+           (fun id name prices -> { id; name; prices })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "prices"
+             (Openapi_runtime.lenient []
+                (Jsont.list
+                   Get_response_pricing_server_types_item_prices_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.prices)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~name ~prices () = { id; name; prices }
 end
@@ -325,18 +369,22 @@ module Get_response_pricing_load_balancer_types_item = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response_pricing_load_balancer_types_item"
-      (fun id name prices -> { id; name; prices })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "prices"
-         (Openapi_runtime.lenient []
-            (Jsont.list Get_response_pricing_server_types_item_prices_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.prices)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_response_pricing_load_balancer_types_item"
+           (fun id name prices -> { id; name; prices })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "prices"
+             (Openapi_runtime.lenient []
+                (Jsont.list
+                   Get_response_pricing_server_types_item_prices_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.prices)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~name ~prices () = { id; name; prices }
 end
@@ -345,13 +393,15 @@ module Get_response_pricing_floating_ip_price_monthly = struct
   type t = { net : string; gross : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response_pricing_floating_ip_price_monthly"
-      (fun net gross -> { net; gross })
-    |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
-    |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_response_pricing_floating_ip_price_monthly"
+           (fun net gross -> { net; gross })
+        |> Jsont.Object.mem "net" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.net)
+        |> Jsont.Object.mem "gross" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.gross)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~net ~gross () = { net; gross }
 end
@@ -360,12 +410,14 @@ module Get_response_pricing_floating_ip = struct
   type t = { price_monthly : Get_response_pricing_floating_ip_price_monthly.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response_pricing_floating_ip"
-      (fun price_monthly -> { price_monthly })
-    |> Jsont.Object.mem "price_monthly"
-         Get_response_pricing_floating_ip_price_monthly.jsont
-         ~enc:(fun (r : t) -> r.price_monthly)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_response_pricing_floating_ip"
+           (fun price_monthly -> { price_monthly })
+        |> Jsont.Object.mem "price_monthly"
+             Get_response_pricing_floating_ip_price_monthly.jsont
+             ~enc:(fun (r : t) -> r.price_monthly)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~price_monthly () = { price_monthly }
 end
@@ -385,64 +437,67 @@ module Get_response_pricing = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response_pricing"
-      (fun
-        currency
-        vat_rate
-        primary_ips
-        floating_ips
-        image
-        volume
-        server_backup
-        server_types
-        load_balancer_types
-        floating_ip
-      ->
-        {
-          currency;
-          vat_rate;
-          primary_ips;
-          floating_ips;
-          image;
-          volume;
-          server_backup;
-          server_types;
-          load_balancer_types;
-          floating_ip;
-        })
-    |> Jsont.Object.mem "currency" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.currency)
-    |> Jsont.Object.mem "vat_rate" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.vat_rate)
-    |> Jsont.Object.mem "primary_ips"
-         (Openapi_runtime.lenient []
-            (Jsont.list Get_response_pricing_primary_ips_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.primary_ips)
-    |> Jsont.Object.mem "floating_ips"
-         (Openapi_runtime.lenient []
-            (Jsont.list Get_response_pricing_floating_ips_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.floating_ips)
-    |> Jsont.Object.mem "image" Get_response_pricing_image.jsont
-         ~enc:(fun (r : t) -> r.image)
-    |> Jsont.Object.mem "volume" Get_response_pricing_volume.jsont
-         ~enc:(fun (r : t) -> r.volume)
-    |> Jsont.Object.mem "server_backup" Get_response_pricing_server_backup.jsont
-         ~enc:(fun (r : t) -> r.server_backup)
-    |> Jsont.Object.mem "server_types"
-         (Openapi_runtime.lenient []
-            (Jsont.list Get_response_pricing_server_types_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.server_types)
-    |> Jsont.Object.mem "load_balancer_types"
-         (Openapi_runtime.lenient []
-            (Jsont.list Get_response_pricing_load_balancer_types_item.jsont))
-         ~dec_absent:[]
-         ~enc:(fun (r : t) -> r.load_balancer_types)
-    |> Jsont.Object.mem "floating_ip" Get_response_pricing_floating_ip.jsont
-         ~enc:(fun (r : t) -> r.floating_ip)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_response_pricing"
+           (fun
+             currency
+             vat_rate
+             primary_ips
+             floating_ips
+             image
+             volume
+             server_backup
+             server_types
+             load_balancer_types
+             floating_ip
+           ->
+             {
+               currency;
+               vat_rate;
+               primary_ips;
+               floating_ips;
+               image;
+               volume;
+               server_backup;
+               server_types;
+               load_balancer_types;
+               floating_ip;
+             })
+        |> Jsont.Object.mem "currency" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.currency)
+        |> Jsont.Object.mem "vat_rate" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.vat_rate)
+        |> Jsont.Object.mem "primary_ips"
+             (Openapi_runtime.lenient []
+                (Jsont.list Get_response_pricing_primary_ips_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.primary_ips)
+        |> Jsont.Object.mem "floating_ips"
+             (Openapi_runtime.lenient []
+                (Jsont.list Get_response_pricing_floating_ips_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.floating_ips)
+        |> Jsont.Object.mem "image" Get_response_pricing_image.jsont
+             ~enc:(fun (r : t) -> r.image)
+        |> Jsont.Object.mem "volume" Get_response_pricing_volume.jsont
+             ~enc:(fun (r : t) -> r.volume)
+        |> Jsont.Object.mem "server_backup"
+             Get_response_pricing_server_backup.jsont ~enc:(fun (r : t) ->
+               r.server_backup)
+        |> Jsont.Object.mem "server_types"
+             (Openapi_runtime.lenient []
+                (Jsont.list Get_response_pricing_server_types_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.server_types)
+        |> Jsont.Object.mem "load_balancer_types"
+             (Openapi_runtime.lenient []
+                (Jsont.list Get_response_pricing_load_balancer_types_item.jsont))
+             ~dec_absent:[]
+             ~enc:(fun (r : t) -> r.load_balancer_types)
+        |> Jsont.Object.mem "floating_ip" Get_response_pricing_floating_ip.jsont
+             ~enc:(fun (r : t) -> r.floating_ip)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~currency ~vat_rate ~primary_ips ~floating_ips ~image ~volume
       ~server_backup ~server_types ~load_balancer_types ~floating_ip () =
@@ -464,10 +519,12 @@ module Get_response = struct
   type t = { pricing : Get_response_pricing.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response" (fun pricing -> { pricing })
-    |> Jsont.Object.mem "pricing" Get_response_pricing.jsont
-         ~enc:(fun (r : t) -> r.pricing)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_response" (fun pricing -> { pricing })
+        |> Jsont.Object.mem "pricing" Get_response_pricing.jsont
+             ~enc:(fun (r : t) -> r.pricing)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~pricing () = { pricing }
 end

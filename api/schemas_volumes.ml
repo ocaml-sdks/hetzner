@@ -6,12 +6,16 @@ module Volume_assignee = struct
   type t = { id : int64; type_ : string }
 
   let jsont =
-    Jsont.Object.map ~kind:"Volume_assignee" (fun id type_ -> { id; type_ })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Volume_assignee" (fun id type_ ->
+             { id; type_ })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "type" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.type_)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~type_ () = { id; type_ }
 end
@@ -30,7 +34,10 @@ module Volume_status = struct
     | Other s -> s
 
   let jsont =
-    Jsont.map ~kind:"Volume_status" ~dec:of_string ~enc:to_string Jsont.string
+    Jsont.rec'
+      (lazy
+        (Jsont.map ~kind:"Volume_status" ~dec:of_string ~enc:to_string
+           Jsont.string))
 end
 
 module Volume = struct
@@ -50,65 +57,69 @@ module Volume = struct
   }
 
   let jsont =
-    Jsont.Object.map ~kind:"Volume"
-      (fun
-        id
-        created
-        name
-        server
-        assignee
-        location
-        size
-        linux_device
-        protection
-        labels
-        status
-        format
-      ->
-        {
-          id;
-          created;
-          name;
-          server;
-          assignee;
-          location;
-          size;
-          linux_device;
-          protection;
-          labels;
-          status;
-          format;
-        })
-    |> Jsont.Object.mem "id" (Openapi_runtime.lenient 0L Openapi_runtime.int64)
-         ~dec_absent:0L ~enc:(fun (r : t) -> r.id)
-    |> Jsont.Object.mem "created"
-         (Openapi_runtime.optional Openapi_runtime.date_time)
-         ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-         ~enc:(fun (r : t) -> r.created)
-    |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-    |> Jsont.Object.mem "server" (Jsont.option Openapi_runtime.int64)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.server)
-    |> Jsont.Object.mem "assignee" (Jsont.option Volume_assignee.jsont)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.assignee)
-    |> Jsont.Object.mem "location" Schemas_24e36e53.Location.jsont
-         ~enc:(fun (r : t) -> r.location)
-    |> Jsont.Object.mem "size" (Openapi_runtime.lenient 0. Jsont.number)
-         ~dec_absent:0. ~enc:(fun (r : t) -> r.size)
-    |> Jsont.Object.mem "linux_device" (Openapi_runtime.lenient "" Jsont.string)
-         ~dec_absent:"" ~enc:(fun (r : t) -> r.linux_device)
-    |> Jsont.Object.mem "protection" Schemas_4f044cc1.Zone_protection.jsont
-         ~enc:(fun (r : t) -> r.protection)
-    |> Jsont.Object.mem "labels"
-         (Openapi_runtime.lenient Openapi_runtime.String_map.empty
-            (Jsont.Object.as_string_map Jsont.string))
-         ~dec_absent:Openapi_runtime.String_map.empty
-         ~enc:(fun (r : t) -> r.labels)
-    |> Jsont.Object.mem "status" Volume_status.jsont ~enc:(fun (r : t) ->
-        r.status)
-    |> Jsont.Object.mem "format" (Jsont.option Jsont.string)
-         ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.format)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Volume"
+           (fun
+             id
+             created
+             name
+             server
+             assignee
+             location
+             size
+             linux_device
+             protection
+             labels
+             status
+             format
+           ->
+             {
+               id;
+               created;
+               name;
+               server;
+               assignee;
+               location;
+               size;
+               linux_device;
+               protection;
+               labels;
+               status;
+               format;
+             })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "created"
+             (Openapi_runtime.optional Openapi_runtime.date_time)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.created)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "server" (Jsont.option Openapi_runtime.int64)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.server)
+        |> Jsont.Object.mem "assignee" (Jsont.option Volume_assignee.jsont)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.assignee)
+        |> Jsont.Object.mem "location" Schemas_24e36e53.Location.jsont
+             ~enc:(fun (r : t) -> r.location)
+        |> Jsont.Object.mem "size" (Openapi_runtime.lenient 0. Jsont.number)
+             ~dec_absent:0. ~enc:(fun (r : t) -> r.size)
+        |> Jsont.Object.mem "linux_device"
+             (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
+             ~enc:(fun (r : t) -> r.linux_device)
+        |> Jsont.Object.mem "protection" Schemas_4f044cc1.Zone_protection.jsont
+             ~enc:(fun (r : t) -> r.protection)
+        |> Jsont.Object.mem "labels"
+             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
+                (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Openapi_runtime.String_map.empty
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.mem "status" Volume_status.jsont ~enc:(fun (r : t) ->
+            r.status)
+        |> Jsont.Object.mem "format" (Jsont.option Jsont.string)
+             ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) -> r.format)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ?created ~name ?server ?assignee ~location ~size ~linux_device
       ~protection ~labels ~status ?format () =

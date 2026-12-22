@@ -21,11 +21,13 @@ module Get_response = struct
   type t = { storage_box_type : Storage_box_type.t }
 
   let jsont =
-    Jsont.Object.map ~kind:"Get_response" (fun storage_box_type ->
-        { storage_box_type })
-    |> Jsont.Object.mem "storage_box_type" Storage_box_type.jsont
-         ~enc:(fun (r : t) -> r.storage_box_type)
-    |> Jsont.Object.skip_unknown |> Jsont.Object.finish
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Get_response" (fun storage_box_type ->
+             { storage_box_type })
+        |> Jsont.Object.mem "storage_box_type" Storage_box_type.jsont
+             ~enc:(fun (r : t) -> r.storage_box_type)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~storage_box_type () = { storage_box_type }
 end
