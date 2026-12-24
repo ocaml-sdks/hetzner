@@ -1,6 +1,6 @@
 #!/bin/sh
-# checks/local/run.sh [PORT]: pages, retries and actions through the Lwt
-# (libcurl), Eio and Async runners, against server.py, a local stand-in
+# checks/local/run.sh [PORT]: pages, retries and actions through the Lwt,
+# Eio and Async runners, against server.py, a local stand-in
 # for Hetzner's API. Each runner's output must be expected.txt. The
 # stand-in keeps state (a conflict answered once), so it is started again
 # for each runner.

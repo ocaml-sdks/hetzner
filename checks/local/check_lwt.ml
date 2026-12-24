@@ -1,4 +1,4 @@
-(* checks/local with Hetzner_lwt and libcurl. *)
+(* checks/local with Hetzner_lwt and httpc. *)
 
 open Common
 module H = Hetzner_lwt

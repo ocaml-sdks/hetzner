@@ -10,5 +10,5 @@
  (name readme_examples)
  (modules readme)
  (enabled_if (and (= %{profile} dev) %{bin-available:ocaml-mdx}))
- (libraries hetzner_api hetzner_actions hetzner_lwt hetzner_eio openapi-runtime openapi-runtime.runner openapi-lwt openapi-lwt-curl
-  openapi-eio lwt lwt.unix eio eio_main ptime))
+ (libraries hetzner_api hetzner_actions hetzner_lwt hetzner_eio openapi-runtime openapi-runtime.runner openapi-lwt
+  openapi-eio lwt lwt.unix eio eio.core eio_main ptime))

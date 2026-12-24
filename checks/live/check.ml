@@ -1,5 +1,5 @@
 (* checks/live/check.exe [--server]: Hetzner's API, with the token in
-   HCLOUD_TOKEN, through Hetzner_lwt and libcurl.
+   HCLOUD_TOKEN, through Hetzner_lwt and httpc.
 
    It reads locations, server types, prices and Storage Boxes (the last
    on api.hetzner.com), then creates, changes and deletes an SSH key, a

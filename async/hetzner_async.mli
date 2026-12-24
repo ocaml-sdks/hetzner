@@ -14,7 +14,8 @@
     takes every operation, a mock server's for example; [HCLOUD_LOG=debug]
     logs every request on stderr.
 
-    [openapi-async] uses libcurl. *)
+    [openapi-async] sends the requests with httpc, unless the program
+    links [openapi-async-curl], for libcurl. *)
 
 open Async_kernel
 include Openapi_async.S

@@ -14,9 +14,10 @@
     takes every operation, a mock server's for example; [HCLOUD_LOG=debug]
     logs every request on stderr.
 
-    The program links one backend: [openapi-lwt-curl] or
-    [openapi-lwt-cohttp] natively, or [openapi-lwt-js], which uses
-    [fetch], when compiled with js_of_ocaml or wasm_of_ocaml. *)
+    Natively, the requests go through httpc, openapi-lwt's default
+    backend; a program may link another one instead, such as
+    [openapi-lwt-curl]. Compiled with js_of_ocaml or wasm_of_ocaml, it
+    links [openapi-lwt-js], which uses [fetch]. *)
 
 include Openapi_lwt.S
 
