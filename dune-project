@@ -25,7 +25,7 @@
 (package
  (name hetzner-api-eio)
  (synopsis "Run Hetzner's API operations with Eio")
- (description "openapi-eio (cohttp-eio, with TLS from tls-eio) with Hetzner's base URLs, token, retry rules and pages, and the wait for actions.")
+ (description "openapi-eio (httpc) with Hetzner's base URLs, token, retry rules and pages, and the wait for actions.")
  (tags (hetzner cloud eio))
  (depends (ocaml (>= 5.1)) dune (hetzner-api (= :version)) (openapi-runtime (>= 0.1.0)) (openapi-eio (>= 0.1.0)) (eio (>= 1.0))))
 
