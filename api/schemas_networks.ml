@@ -85,7 +85,7 @@ module Network = struct
     routes : Network_routes_item.t list;
     servers : int64 list;
     load_balancers : int64 list option;
-    protection : Schemas_4f044cc1.Zone_protection.t;
+    protection : Schemas_4f044cc1.Image_protection.t;
     labels : string Openapi_runtime.String_map.t;
     created : Ptime.t option;
     expose_routes_to_vswitch : bool;
@@ -145,7 +145,7 @@ module Network = struct
              (Jsont.option (Jsont.list Openapi_runtime.int64))
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.load_balancers)
-        |> Jsont.Object.mem "protection" Schemas_4f044cc1.Zone_protection.jsont
+        |> Jsont.Object.mem "protection" Schemas_4f044cc1.Image_protection.jsont
              ~enc:(fun (r : t) -> r.protection)
         |> Jsont.Object.mem "labels"
              (Openapi_runtime.lenient Openapi_runtime.String_map.empty

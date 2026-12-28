@@ -74,7 +74,7 @@ Example: [42]. *)
         (** Device path on the file system for the Volume.
 
 Example: [/dev/disk/by-id/scsi-0HC_Volume_4711]. *)
-    protection : Schemas_4f044cc1.Zone_protection.t;
+    protection : Schemas_4f044cc1.Image_protection.t;
         (** Protection configuration for the Resource. *)
     labels : string Openapi_runtime.String_map.t;
         (** User-defined labels ([key/value] pairs) for the Resource. For more information, see "{{:#description/labels} Labels}".
@@ -102,7 +102,7 @@ Example: [xfs]. *)
     location:Schemas_24e36e53.Location.t ->
     size:float ->
     linux_device:string ->
-    protection:Schemas_4f044cc1.Zone_protection.t ->
+    protection:Schemas_4f044cc1.Image_protection.t ->
     labels:string Openapi_runtime.String_map.t ->
     status:Volume_status.t ->
     ?format:string ->

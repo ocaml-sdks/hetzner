@@ -4,8 +4,8 @@
 
 (** Protection configuration for the Resource.
 
-@canonical Hetzner_api.Zone_protection *)
-module Zone_protection : sig
+@canonical Hetzner_api.Image_protection *)
+module Image_protection : sig
   type t = {
     delete : bool;
         (** Prevent the Resource from being deleted.

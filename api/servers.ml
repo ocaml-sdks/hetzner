@@ -10,6 +10,7 @@ module Image = Schemas_3ae6fb51.Image
 module Image_architecture = Schemas_3ae6fb51.Image_architecture
 module Image_created_from = Schemas_3ae6fb51.Image_created_from
 module Image_os_flavor = Schemas_3ae6fb51.Image_os_flavor
+module Image_protection = Schemas_4f044cc1.Image_protection
 module Image_status = Schemas_3ae6fb51.Image_status
 module Image_type = Schemas_3ae6fb51.Image_type
 module Iso = Schemas_ab9e1504.Iso
@@ -53,8 +54,6 @@ module Storage_box_type_prices_item_price_hourly =
 
 module Storage_box_type_prices_item_price_monthly =
   Schemas_ddcb8bc1.Storage_box_type_prices_item_price_monthly
-
-module Zone_protection = Schemas_4f044cc1.Zone_protection
 
 module List_sort_item = struct
   type t =

@@ -161,7 +161,7 @@ Example: [24.04]. *)
         (** Indicates that rapid deploy of the Image is available.
 
 Example: [false]. *)
-    protection : Schemas_4f044cc1.Zone_protection.t;
+    protection : Schemas_4f044cc1.Image_protection.t;
         (** Protection configuration for the Resource. *)
     deprecation : Schemas_4a2f4605.Iso_deprecation.t option;
         (** Describes if, when and how the resource is deprecated. If this field is set to [null] the resource is not deprecated. If a value is set, it is considered deprecated. *)
@@ -196,7 +196,7 @@ Example: [x86]. *)
     os_flavor:Image_os_flavor.t ->
     ?os_version:string ->
     ?rapid_deploy:bool ->
-    protection:Schemas_4f044cc1.Zone_protection.t ->
+    protection:Schemas_4f044cc1.Image_protection.t ->
     ?deprecation:Schemas_4a2f4605.Iso_deprecation.t ->
     ?deleted:string ->
     labels:string Openapi_runtime.String_map.t ->

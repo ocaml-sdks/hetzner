@@ -2,7 +2,7 @@
 
 [@@@warning "-30"]
 
-module Zone_primary_nameservers_item_tsig_algorithm = struct
+module Primary_zone_primary_nameservers_item_tsig_algorithm = struct
   type t = Hmac_md5 | Hmac_sha1 | Hmac_sha256 | Other of string
 
   let of_string = function
@@ -20,22 +20,23 @@ module Zone_primary_nameservers_item_tsig_algorithm = struct
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.map ~kind:"Zone_primary_nameservers_item_tsig_algorithm"
+        (Jsont.map ~kind:"Primary_zone_primary_nameservers_item_tsig_algorithm"
            ~dec:of_string ~enc:to_string Jsont.string))
 end
 
-module Zone_primary_nameservers_item = struct
+module Primary_zone_primary_nameservers_item = struct
   type t = {
     address : string;
     port : int option;
     tsig_key : string option;
-    tsig_algorithm : Zone_primary_nameservers_item_tsig_algorithm.t option;
+    tsig_algorithm :
+      Primary_zone_primary_nameservers_item_tsig_algorithm.t option;
   }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"Zone_primary_nameservers_item"
+        (Jsont.Object.map ~kind:"Primary_zone_primary_nameservers_item"
            (fun address port tsig_key tsig_algorithm ->
              { address; port; tsig_key; tsig_algorithm })
         |> Jsont.Object.mem "address" (Openapi_runtime.lenient "" Jsont.string)
@@ -47,7 +48,8 @@ module Zone_primary_nameservers_item = struct
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.tsig_key)
         |> Jsont.Object.mem "tsig_algorithm"
-             (Jsont.option Zone_primary_nameservers_item_tsig_algorithm.jsont)
+             (Jsont.option
+                Primary_zone_primary_nameservers_item_tsig_algorithm.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.tsig_algorithm)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
@@ -56,7 +58,7 @@ module Zone_primary_nameservers_item = struct
     { address; port; tsig_key; tsig_algorithm }
 end
 
-module Zone_status = struct
+module Primary_zone_status = struct
   type t = Ok | Updating | Error | Other of string
 
   let of_string = function
@@ -74,11 +76,11 @@ module Zone_status = struct
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.map ~kind:"Zone_status" ~dec:of_string ~enc:to_string
+        (Jsont.map ~kind:"Primary_zone_status" ~dec:of_string ~enc:to_string
            Jsont.string))
 end
 
-module Zone_authoritative_nameservers_delegation_status = struct
+module Primary_zone_authoritative_nameservers_delegation_status = struct
   type t =
     | Valid
     | Partially_valid
@@ -109,23 +111,24 @@ module Zone_authoritative_nameservers_delegation_status = struct
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.map ~kind:"Zone_authoritative_nameservers_delegation_status"
+        (Jsont.map
+           ~kind:"Primary_zone_authoritative_nameservers_delegation_status"
            ~dec:of_string ~enc:to_string Jsont.string))
 end
 
-module Zone_authoritative_nameservers = struct
+module Primary_zone_authoritative_nameservers = struct
   type t = {
     assigned : string list;
     delegated : string list;
     delegation_last_check : Ptime.t option;
     delegation_status :
-      Zone_authoritative_nameservers_delegation_status.t option;
+      Primary_zone_authoritative_nameservers_delegation_status.t option;
   }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"Zone_authoritative_nameservers"
+        (Jsont.Object.map ~kind:"Primary_zone_authoritative_nameservers"
            (fun assigned delegated delegation_last_check delegation_status ->
              { assigned; delegated; delegation_last_check; delegation_status })
         |> Jsont.Object.mem "assigned"
@@ -142,7 +145,7 @@ module Zone_authoritative_nameservers = struct
              ~enc:(fun (r : t) -> r.delegation_last_check)
         |> Jsont.Object.mem "delegation_status"
              (Jsont.option
-                Zone_authoritative_nameservers_delegation_status.jsont)
+                Primary_zone_authoritative_nameservers_delegation_status.jsont)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.delegation_status)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
@@ -151,7 +154,7 @@ module Zone_authoritative_nameservers = struct
     { assigned; delegated; delegation_last_check; delegation_status }
 end
 
-module Zone_registrar = struct
+module Primary_zone_registrar = struct
   type t = Hetzner | Other_2 | Unknown | Other of string
 
   let of_string = function
@@ -169,54 +172,30 @@ module Zone_registrar = struct
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.map ~kind:"Zone_registrar" ~dec:of_string ~enc:to_string
+        (Jsont.map ~kind:"Primary_zone_registrar" ~dec:of_string ~enc:to_string
            Jsont.string))
 end
 
-module Zone = struct
-  type case = Primary | Secondary | Other of Jsont.json
-
+module Primary_zone = struct
   type t = {
     id : int64;
     name : string;
     created : Ptime.t option;
-    primary_nameservers : Zone_primary_nameservers_item.t list option;
+    primary_nameservers : Primary_zone_primary_nameservers_item.t list option;
     labels : string Openapi_runtime.String_map.t;
-    protection : Schemas_4f044cc1.Zone_protection.t;
+    protection : Schemas_4f044cc1.Image_protection.t;
     ttl : int64;
-    status : Zone_status.t;
+    status : Primary_zone_status.t;
     record_count : int;
-    authoritative_nameservers : Zone_authoritative_nameservers.t;
-    registrar : Zone_registrar.t;
-    mode : case;
+    authoritative_nameservers : Primary_zone_authoritative_nameservers.t;
+    registrar : Primary_zone_registrar.t;
+    mode : string;
   }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (let tagged = Openapi_runtime.Tagged.create ~name:"mode" in
-         let known = [ "primary"; "secondary" ] in
-         let tag_compare = Stdlib.Option.compare Stdlib.String.compare in
-         let case_Primary =
-           Jsont.Object.Case.map (Stdlib.Option.Some "primary")
-             (Jsont.Object.map ~kind:"primary" ()
-             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-             ~dec:(fun () -> Primary)
-         in
-         let case_Secondary =
-           Jsont.Object.Case.map (Stdlib.Option.Some "secondary")
-             (Jsont.Object.map ~kind:"secondary" ()
-             |> Jsont.Object.skip_unknown |> Jsont.Object.finish)
-             ~dec:(fun () -> Secondary)
-         in
-         let case_other =
-           Jsont.Object.Case.map Stdlib.Option.None
-             (Jsont.Object.map Stdlib.Fun.id
-             |> Jsont.Object.keep_unknown Jsont.json_mems ~enc:Stdlib.Fun.id
-             |> Jsont.Object.finish)
-             ~dec:(fun j -> Other (Openapi_runtime.Tagged.other tagged j))
-         in
-         Jsont.Object.map ~kind:"Zone"
+        (Jsont.Object.map ~kind:"Primary_zone"
            (fun
              id
              name
@@ -245,56 +224,46 @@ module Zone = struct
                registrar;
                mode;
              })
-         |> Jsont.Object.mem "id"
-              (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
-              ~enc:(fun (r : t) -> r.id)
-         |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
-              ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
-         |> Jsont.Object.mem "created"
-              (Openapi_runtime.optional Openapi_runtime.date_time)
-              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-              ~enc:(fun (r : t) -> r.created)
-         |> Jsont.Object.mem "primary_nameservers"
-              (Jsont.option (Jsont.list Zone_primary_nameservers_item.jsont))
-              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
-              ~enc:(fun (r : t) -> r.primary_nameservers)
-         |> Jsont.Object.mem "labels"
-              (Openapi_runtime.lenient Openapi_runtime.String_map.empty
-                 (Jsont.Object.as_string_map Jsont.string))
-              ~dec_absent:Openapi_runtime.String_map.empty
-              ~enc:(fun (r : t) -> r.labels)
-         |> Jsont.Object.mem "protection" Schemas_4f044cc1.Zone_protection.jsont
-              ~enc:(fun (r : t) -> r.protection)
-         |> Jsont.Object.mem "ttl"
-              (Openapi_runtime.lenient 3600L Openapi_runtime.int64)
-              ~dec_absent:3600L ~enc:(fun (r : t) -> r.ttl)
-         |> Jsont.Object.mem "status" Zone_status.jsont ~enc:(fun (r : t) ->
-             r.status)
-         |> Jsont.Object.mem "record_count"
-              (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
-              ~enc:(fun (r : t) -> r.record_count)
-         |> Jsont.Object.mem "authoritative_nameservers"
-              Zone_authoritative_nameservers.jsont ~enc:(fun (r : t) ->
-                r.authoritative_nameservers)
-         |> Jsont.Object.mem "registrar" Zone_registrar.jsont
-              ~enc:(fun (r : t) -> r.registrar)
-         |> Jsont.Object.case_mem "mode"
-              (Openapi_runtime.Tagged.opt_tag_jsont tagged ~known)
-              ~tag_compare
-              ~enc:(fun (r : t) -> r.mode)
-              ~enc_case:(function
-                | Primary -> Jsont.Object.Case.value case_Primary ()
-                | Secondary -> Jsont.Object.Case.value case_Secondary ()
-                | Other j ->
-                    Jsont.Object.Case.value case_other
-                      (Openapi_runtime.Tagged.encode_other tagged j))
-              Jsont.Object.Case.
-                [ make case_Primary; make case_Secondary; make case_other ]
-         |> Jsont.Object.finish))
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "created"
+             (Openapi_runtime.optional Openapi_runtime.date_time)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.created)
+        |> Jsont.Object.mem "primary_nameservers"
+             (Jsont.option
+                (Jsont.list Primary_zone_primary_nameservers_item.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.primary_nameservers)
+        |> Jsont.Object.mem "labels"
+             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
+                (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Openapi_runtime.String_map.empty
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.mem "protection" Schemas_4f044cc1.Image_protection.jsont
+             ~enc:(fun (r : t) -> r.protection)
+        |> Jsont.Object.mem "ttl"
+             (Openapi_runtime.lenient 3600L Openapi_runtime.int64)
+             ~dec_absent:3600L ~enc:(fun (r : t) -> r.ttl)
+        |> Jsont.Object.mem "status" Primary_zone_status.jsont
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.mem "record_count" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.record_count)
+        |> Jsont.Object.mem "authoritative_nameservers"
+             Primary_zone_authoritative_nameservers.jsont ~enc:(fun (r : t) ->
+               r.authoritative_nameservers)
+        |> Jsont.Object.mem "registrar" Primary_zone_registrar.jsont
+             ~enc:(fun (r : t) -> r.registrar)
+        |> Jsont.Object.mem "mode" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.mode)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
 
   let make ~id ~name ?created ?primary_nameservers ~labels ~protection
       ?(ttl = 3600L) ~status ~record_count ~authoritative_nameservers ~registrar
-      ~mode () =
+      () =
     {
       id;
       name;
@@ -307,6 +276,206 @@ module Zone = struct
       record_count;
       authoritative_nameservers;
       registrar;
-      mode;
+      mode = "primary";
     }
+end
+
+module Secondary_zone = struct
+  type t = {
+    id : int64;
+    name : string;
+    created : Ptime.t option;
+    primary_nameservers : Primary_zone_primary_nameservers_item.t list option;
+    labels : string Openapi_runtime.String_map.t;
+    protection : Schemas_4f044cc1.Image_protection.t;
+    ttl : int64;
+    status : Primary_zone_status.t;
+    record_count : int;
+    authoritative_nameservers : Primary_zone_authoritative_nameservers.t;
+    registrar : Primary_zone_registrar.t;
+    mode : string;
+  }
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Jsont.Object.map ~kind:"Secondary_zone"
+           (fun
+             id
+             name
+             created
+             primary_nameservers
+             labels
+             protection
+             ttl
+             status
+             record_count
+             authoritative_nameservers
+             registrar
+             mode
+           ->
+             {
+               id;
+               name;
+               created;
+               primary_nameservers;
+               labels;
+               protection;
+               ttl;
+               status;
+               record_count;
+               authoritative_nameservers;
+               registrar;
+               mode;
+             })
+        |> Jsont.Object.mem "id"
+             (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+             ~enc:(fun (r : t) -> r.id)
+        |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+        |> Jsont.Object.mem "created"
+             (Openapi_runtime.optional Openapi_runtime.date_time)
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.created)
+        |> Jsont.Object.mem "primary_nameservers"
+             (Jsont.option
+                (Jsont.list Primary_zone_primary_nameservers_item.jsont))
+             ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+             ~enc:(fun (r : t) -> r.primary_nameservers)
+        |> Jsont.Object.mem "labels"
+             (Openapi_runtime.lenient Openapi_runtime.String_map.empty
+                (Jsont.Object.as_string_map Jsont.string))
+             ~dec_absent:Openapi_runtime.String_map.empty
+             ~enc:(fun (r : t) -> r.labels)
+        |> Jsont.Object.mem "protection" Schemas_4f044cc1.Image_protection.jsont
+             ~enc:(fun (r : t) -> r.protection)
+        |> Jsont.Object.mem "ttl"
+             (Openapi_runtime.lenient 3600L Openapi_runtime.int64)
+             ~dec_absent:3600L ~enc:(fun (r : t) -> r.ttl)
+        |> Jsont.Object.mem "status" Primary_zone_status.jsont
+             ~enc:(fun (r : t) -> r.status)
+        |> Jsont.Object.mem "record_count" (Openapi_runtime.lenient 0 Jsont.int)
+             ~dec_absent:0 ~enc:(fun (r : t) -> r.record_count)
+        |> Jsont.Object.mem "authoritative_nameservers"
+             Primary_zone_authoritative_nameservers.jsont ~enc:(fun (r : t) ->
+               r.authoritative_nameservers)
+        |> Jsont.Object.mem "registrar" Primary_zone_registrar.jsont
+             ~enc:(fun (r : t) -> r.registrar)
+        |> Jsont.Object.mem "mode" (Openapi_runtime.lenient "" Jsont.string)
+             ~dec_absent:"" ~enc:(fun (r : t) -> r.mode)
+        |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+
+  let make ~id ~name ?created ?primary_nameservers ~labels ~protection
+      ?(ttl = 3600L) ~status ~record_count ~authoritative_nameservers ~registrar
+      () =
+    {
+      id;
+      name;
+      created;
+      primary_nameservers;
+      labels;
+      protection;
+      ttl;
+      status;
+      record_count;
+      authoritative_nameservers;
+      registrar;
+      mode = "secondary";
+    }
+end
+
+module Zone = struct
+  type t =
+    | Primary of Primary_zone.t
+    | Secondary of Secondary_zone.t
+    | Other of Jsont.json
+
+  let jsont =
+    Jsont.rec'
+      (lazy
+        (Openapi_runtime.Tagged.union ~kind:"Zone" ~tag:"mode"
+           ~dec:(fun tag j ->
+             match tag with
+             | Stdlib.Option.Some "primary" ->
+                 Primary (Openapi_runtime.Tagged.case Primary_zone.jsont j)
+             | Stdlib.Option.Some "secondary" ->
+                 Secondary (Openapi_runtime.Tagged.case Secondary_zone.jsont j)
+             | _ -> Other j)
+           ~enc:(function
+             | Primary x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"mode" "primary"
+                   Primary_zone.jsont x
+             | Secondary x ->
+                 Openapi_runtime.Tagged.encode_case ~tag:"mode" "secondary"
+                   Secondary_zone.jsont x
+             | Other j -> j)))
+
+  module Shared__ = struct
+    type t = {
+      id : int64;
+      name : string;
+      created : Ptime.t option;
+      labels : string Openapi_runtime.String_map.t;
+      ttl : int64;
+      record_count : int;
+    }
+
+    let jsont =
+      Jsont.rec'
+        (lazy
+          (Jsont.Object.map ~kind:"Zone"
+             (fun id name created labels ttl record_count ->
+               { id; name; created; labels; ttl; record_count })
+          |> Jsont.Object.mem "id"
+               (Openapi_runtime.lenient 0L Openapi_runtime.int64) ~dec_absent:0L
+               ~enc:(fun (r : t) -> r.id)
+          |> Jsont.Object.mem "name" (Openapi_runtime.lenient "" Jsont.string)
+               ~dec_absent:"" ~enc:(fun (r : t) -> r.name)
+          |> Jsont.Object.mem "created"
+               (Openapi_runtime.optional Openapi_runtime.date_time)
+               ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
+               ~enc:(fun (r : t) -> r.created)
+          |> Jsont.Object.mem "labels"
+               (Openapi_runtime.lenient Openapi_runtime.String_map.empty
+                  (Jsont.Object.as_string_map Jsont.string))
+               ~dec_absent:Openapi_runtime.String_map.empty
+               ~enc:(fun (r : t) -> r.labels)
+          |> Jsont.Object.mem "ttl"
+               (Openapi_runtime.lenient 3600L Openapi_runtime.int64)
+               ~dec_absent:3600L ~enc:(fun (r : t) -> r.ttl)
+          |> Jsont.Object.mem "record_count"
+               (Openapi_runtime.lenient 0 Jsont.int) ~dec_absent:0
+               ~enc:(fun (r : t) -> r.record_count)
+          |> Jsont.Object.skip_unknown |> Jsont.Object.finish))
+  end
+
+  let id = function
+    | Primary x -> x.id
+    | Secondary x -> x.id
+    | Other j -> (Openapi_runtime.Tagged.case Shared__.jsont j).id
+
+  let name = function
+    | Primary x -> x.name
+    | Secondary x -> x.name
+    | Other j -> (Openapi_runtime.Tagged.case Shared__.jsont j).name
+
+  let created = function
+    | Primary x -> x.created
+    | Secondary x -> x.created
+    | Other j -> (Openapi_runtime.Tagged.case Shared__.jsont j).created
+
+  let labels = function
+    | Primary x -> x.labels
+    | Secondary x -> x.labels
+    | Other j -> (Openapi_runtime.Tagged.case Shared__.jsont j).labels
+
+  let ttl = function
+    | Primary x -> x.ttl
+    | Secondary x -> x.ttl
+    | Other j -> (Openapi_runtime.Tagged.case Shared__.jsont j).ttl
+
+  let record_count = function
+    | Primary x -> x.record_count
+    | Secondary x -> x.record_count
+    | Other j -> (Openapi_runtime.Tagged.case Shared__.jsont j).record_count
 end

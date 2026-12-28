@@ -8,9 +8,9 @@ module Action_resources_item = Schemas_e6743b3c.Action_resources_item
 module Action_status = Schemas_e6743b3c.Action_status
 module Floating_ip = Schemas_floating_ips.Floating_ip
 module Floating_ip_type = Schemas_floating_ips.Floating_ip_type
+module Image_protection = Schemas_4f044cc1.Image_protection
 module Location = Schemas_24e36e53.Location
 module Primary_ip_dns_ptr_item = Schemas_f35ac8c1.Primary_ip_dns_ptr_item
-module Zone_protection = Schemas_4f044cc1.Zone_protection
 
 module List_sort_item = struct
   type t =

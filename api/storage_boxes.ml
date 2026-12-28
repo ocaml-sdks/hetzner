@@ -7,6 +7,7 @@ module Action_error = Schemas_e6743b3c.Action_error
 module Action_resources_item = Schemas_e6743b3c.Action_resources_item
 module Action_response = Schemas_102c8530.Action_response
 module Action_status = Schemas_e6743b3c.Action_status
+module Image_protection = Schemas_4f044cc1.Image_protection
 module Iso_deprecation = Schemas_4a2f4605.Iso_deprecation
 module Location = Schemas_24e36e53.Location
 module Storage_box = Schemas_storage_boxes.Storage_box
@@ -32,8 +33,6 @@ module Storage_box_type_prices_item_price_monthly =
 
 module Storage_box_type_prices_item_setup_fee =
   Schemas_350aadbe.Storage_box_type_prices_item_setup_fee
-
-module Zone_protection = Schemas_4f044cc1.Zone_protection
 
 module List_sort_item = struct
   type t =

@@ -45,7 +45,7 @@ module Primary_ip = struct
     location : Schemas_24e36e53.Location.t;
     ip : string;
     dns_ptr : Schemas_f35ac8c1.Primary_ip_dns_ptr_item.t list;
-    protection : Schemas_4f044cc1.Zone_protection.t;
+    protection : Schemas_4f044cc1.Image_protection.t;
     type_ : Primary_ip_type.t;
     auto_delete : bool;
     assignee_type : Primary_ip_assignee_type.t;
@@ -111,7 +111,7 @@ module Primary_ip = struct
                 (Jsont.list Schemas_f35ac8c1.Primary_ip_dns_ptr_item.jsont))
              ~dec_absent:[]
              ~enc:(fun (r : t) -> r.dns_ptr)
-        |> Jsont.Object.mem "protection" Schemas_4f044cc1.Zone_protection.jsont
+        |> Jsont.Object.mem "protection" Schemas_4f044cc1.Image_protection.jsont
              ~enc:(fun (r : t) -> r.protection)
         |> Jsont.Object.mem "type" Primary_ip_type.jsont ~enc:(fun (r : t) ->
             r.type_)

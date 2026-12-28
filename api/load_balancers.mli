@@ -9,6 +9,7 @@ module Action_error = Schemas_e6743b3c.Action_error
 module Action_resources_item = Schemas_e6743b3c.Action_resources_item
 module Action_response = Schemas_102c8530.Action_response
 module Action_status = Schemas_e6743b3c.Action_status
+module Image_protection = Schemas_4f044cc1.Image_protection
 module Iso_deprecation = Schemas_4a2f4605.Iso_deprecation
 module Load_balancer = Schemas_load_balancers.Load_balancer
 module Load_balancer_algorithm = Schemas_load_balancers.Load_balancer_algorithm
@@ -50,6 +51,9 @@ module Load_balancer_service_https_config =
 
 module Load_balancer_service_https_protocol =
   Schemas_load_balancers.Load_balancer_service_https_protocol
+
+module Load_balancer_service_tcp =
+  Schemas_load_balancers.Load_balancer_service_tcp
 
 module Load_balancer_target = Schemas_load_balancers.Load_balancer_target
 module Load_balancer_target_ip = Schemas_08106ff9.Load_balancer_target_ip
@@ -95,8 +99,6 @@ module Storage_box_type_prices_item_price_hourly =
 
 module Storage_box_type_prices_item_price_monthly =
   Schemas_ddcb8bc1.Storage_box_type_prices_item_price_monthly
-
-module Zone_protection = Schemas_4f044cc1.Zone_protection
 
 (** Type of the [sort] parameter of {!val-list}. *)
 module List_sort_item : sig

@@ -7,24 +7,26 @@ module Action_error = Schemas_e6743b3c.Action_error
 module Action_resources_item = Schemas_e6743b3c.Action_resources_item
 module Action_response = Schemas_102c8530.Action_response
 module Action_status = Schemas_e6743b3c.Action_status
+module Image_protection = Schemas_4f044cc1.Image_protection
+module Primary_zone = Schemas_zones.Primary_zone
+
+module Primary_zone_authoritative_nameservers =
+  Schemas_zones.Primary_zone_authoritative_nameservers
+
+module Primary_zone_authoritative_nameservers_delegation_status =
+  Schemas_zones.Primary_zone_authoritative_nameservers_delegation_status
+
+module Primary_zone_primary_nameservers_item =
+  Schemas_zones.Primary_zone_primary_nameservers_item
+
+module Primary_zone_primary_nameservers_item_tsig_algorithm =
+  Schemas_zones.Primary_zone_primary_nameservers_item_tsig_algorithm
+
+module Primary_zone_registrar = Schemas_zones.Primary_zone_registrar
+module Primary_zone_status = Schemas_zones.Primary_zone_status
 module Record = Schemas_c939a96b.Record
+module Secondary_zone = Schemas_zones.Secondary_zone
 module Zone = Schemas_zones.Zone
-
-module Zone_authoritative_nameservers =
-  Schemas_zones.Zone_authoritative_nameservers
-
-module Zone_authoritative_nameservers_delegation_status =
-  Schemas_zones.Zone_authoritative_nameservers_delegation_status
-
-module Zone_primary_nameservers_item =
-  Schemas_zones.Zone_primary_nameservers_item
-
-module Zone_primary_nameservers_item_tsig_algorithm =
-  Schemas_zones.Zone_primary_nameservers_item_tsig_algorithm
-
-module Zone_protection = Schemas_4f044cc1.Zone_protection
-module Zone_registrar = Schemas_zones.Zone_registrar
-module Zone_status = Schemas_zones.Zone_status
 
 module List_mode = struct
   type t = Primary | Secondary | Other of string

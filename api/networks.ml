@@ -2,11 +2,11 @@
 
 [@@@warning "-30"]
 
+module Image_protection = Schemas_4f044cc1.Image_protection
 module Network = Schemas_networks.Network
 module Network_routes_item = Schemas_networks.Network_routes_item
 module Network_subnets_item = Schemas_networks.Network_subnets_item
 module Network_subnets_item_type = Schemas_networks.Network_subnets_item_type
-module Zone_protection = Schemas_4f044cc1.Zone_protection
 
 module List_sort_item = struct
   type t =

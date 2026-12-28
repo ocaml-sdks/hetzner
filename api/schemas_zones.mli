@@ -4,8 +4,8 @@
 
 (** {{:https://en.wikipedia.org/wiki/TSIG} Transaction signature (TSIG)} algorithm used to generate the TSIG key.
 
-@canonical Hetzner_api.Zone_primary_nameservers_item_tsig_algorithm *)
-module Zone_primary_nameservers_item_tsig_algorithm : sig
+@canonical Hetzner_api.Primary_zone_primary_nameservers_item_tsig_algorithm *)
+module Primary_zone_primary_nameservers_item_tsig_algorithm : sig
   type t =
     | Hmac_md5
     | Hmac_sha1
@@ -26,8 +26,8 @@ end
 
 Must allow queries from and may send [NOTIFY] queries to {{:https://docs.hetzner.com/dns-console/dns/general/authoritative-name-servers#secondary-dns-servers-old-name-servers-for-robot-customers} Hetzner's secondary nameservers}.
 
-@canonical Hetzner_api.Zone_primary_nameservers_item *)
-module Zone_primary_nameservers_item : sig
+@canonical Hetzner_api.Primary_zone_primary_nameservers_item *)
+module Primary_zone_primary_nameservers_item : sig
   type t = {
     address : string;
         (** Public IPv4 or IPv6 address of the primary nameserver.
@@ -40,7 +40,8 @@ Example: [198.51.100.1]. *)
 Example: [5353]. *)
     tsig_key : string option;
         (** {{:https://en.wikipedia.org/wiki/TSIG} Transaction signature (TSIG)} key to use for the zone transfer. Must be base64 encoded. *)
-    tsig_algorithm : Zone_primary_nameservers_item_tsig_algorithm.t option;
+    tsig_algorithm :
+      Primary_zone_primary_nameservers_item_tsig_algorithm.t option;
         (** {{:https://en.wikipedia.org/wiki/TSIG} Transaction signature (TSIG)} algorithm used to generate the TSIG key. *)
   }
 
@@ -51,7 +52,7 @@ Example: [5353]. *)
     address:string ->
     ?port:int ->
     ?tsig_key:string ->
-    ?tsig_algorithm:Zone_primary_nameservers_item_tsig_algorithm.t ->
+    ?tsig_algorithm:Primary_zone_primary_nameservers_item_tsig_algorithm.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -59,8 +60,8 @@ end
 
 (** Status of the {{:#tag/zones} Zone}.
 
-@canonical Hetzner_api.Zone_status *)
-module Zone_status : sig
+@canonical Hetzner_api.Primary_zone_status *)
+module Primary_zone_status : sig
   type t =
     | Ok
     | Updating
@@ -79,8 +80,8 @@ end
 
 (** Status of the delegation.
 
-@canonical Hetzner_api.Zone_authoritative_nameservers_delegation_status *)
-module Zone_authoritative_nameservers_delegation_status : sig
+@canonical Hetzner_api.Primary_zone_authoritative_nameservers_delegation_status *)
+module Primary_zone_authoritative_nameservers_delegation_status : sig
   type t =
     | Valid
     | Partially_valid
@@ -100,10 +101,10 @@ module Zone_authoritative_nameservers_delegation_status : sig
   (** JSON codec. *)
 end
 
-(** Type of the [authoritative_nameservers] member of {!Hetzner_api.Zone.t}.
+(** Type of the [authoritative_nameservers] member of {!Hetzner_api.Primary_zone.t}.
 
-@canonical Hetzner_api.Zone_authoritative_nameservers *)
-module Zone_authoritative_nameservers : sig
+@canonical Hetzner_api.Primary_zone_authoritative_nameservers *)
+module Primary_zone_authoritative_nameservers : sig
   type t = {
     assigned : string list;
         (** Authoritative Hetzner nameservers assigned to this {{:#tag/zones} Zone}.
@@ -120,7 +121,7 @@ Example: [["hydrogen.ns.hetzner.com.","oxygen.ns.hetzner.com.","helium.ns.hetzne
 
 Example: [2016-01-30T23:55:00Z]. *)
     delegation_status :
-      Zone_authoritative_nameservers_delegation_status.t option;
+      Primary_zone_authoritative_nameservers_delegation_status.t option;
         (** Status of the delegation. *)
   }
 
@@ -131,7 +132,8 @@ Example: [2016-01-30T23:55:00Z]. *)
     assigned:string list ->
     delegated:string list ->
     ?delegation_last_check:Ptime.t ->
-    ?delegation_status:Zone_authoritative_nameservers_delegation_status.t ->
+    ?delegation_status:
+      Primary_zone_authoritative_nameservers_delegation_status.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
@@ -139,8 +141,8 @@ end
 
 (** Registrar of the domain.
 
-@canonical Hetzner_api.Zone_registrar *)
-module Zone_registrar : sig
+@canonical Hetzner_api.Primary_zone_registrar *)
+module Primary_zone_registrar : sig
   type t =
     | Hetzner
     | Other_2
@@ -157,15 +159,8 @@ module Zone_registrar : sig
   (** JSON codec. *)
 end
 
-(** @canonical Hetzner_api.Zone *)
-module Zone : sig
-  type case =
-    | Primary
-    | Secondary
-    | Other of Jsont.json
-        (** A [mode] that was not known when these bindings were generated: the
-            object's members other than the common ones, [mode] included. *)
-
+(** @canonical Hetzner_api.Primary_zone *)
+module Primary_zone : sig
   type t = {
     id : int64;  (** ID of the {{:#tag/zones} Zone}.
 
@@ -182,7 +177,7 @@ Example: [example.com]. *)
         (** Point in time when the Resource was created (in {{:https://datatracker.ietf.org/doc/html/rfc3339#section-5.6} RFC3339} format).
 
 Example: [2016-01-30T23:55:00Z]. *)
-    primary_nameservers : Zone_primary_nameservers_item.t list option;
+    primary_nameservers : Primary_zone_primary_nameservers_item.t list option;
         (** Primary nameservers of the {{:#tag/zones} Zone}.
 
 Only set if {{:#tag/zones} Zone} is in {{:#tag/zones/zone-modes} secondary mode}, otherwise empty.
@@ -192,7 +187,7 @@ Example: [[{"address":"198.51.100.1","port":53},{"address":"203.0.113.1","port":
         (** User-defined labels ([key/value] pairs) for the Resource. For more information, see "{{:#description/labels} Labels}".
 
 Example: [{"environment":"prod","example.com/my":"label","just-a-key":""}]. *)
-    protection : Schemas_4f044cc1.Zone_protection.t;
+    protection : Schemas_4f044cc1.Image_protection.t;
         (** Protection configuration for the Resource. *)
     ttl : int64;
         (** Default Time To Live (TTL) of the {{:#tag/zones} Zone}.
@@ -204,12 +199,19 @@ This TTL is used for {{:#tag/zone-rrsets} RRSets} that do not explicitly define 
 Example: [10800].
 
 Default: [3600]. *)
-    status : Zone_status.t;  (** Status of the {{:#tag/zones} Zone}. *)
+    status : Primary_zone_status.t;  (** Status of the {{:#tag/zones} Zone}. *)
     record_count : int;
         (** Number of resource records (RR) within the {{:#tag/zones} Zone}. *)
-    authoritative_nameservers : Zone_authoritative_nameservers.t;
-    registrar : Zone_registrar.t;  (** Registrar of the domain. *)
-    mode : case;  (** The member [mode] selects the case. *)
+    authoritative_nameservers : Primary_zone_authoritative_nameservers.t;
+    registrar : Primary_zone_registrar.t;  (** Registrar of the domain. *)
+    mode : string;
+        (** Mode of the {{:#tag/zones} Zone}.
+
+For more information, see {{:#tag/zones/zone-modes} Zone Modes}.
+
+Example: [primary].
+
+Always ["primary"]: [make] sets it. *)
   }
 
   val jsont : t Jsont.t
@@ -219,16 +221,151 @@ Default: [3600]. *)
     id:int64 ->
     name:string ->
     ?created:Ptime.t ->
-    ?primary_nameservers:Zone_primary_nameservers_item.t list ->
+    ?primary_nameservers:Primary_zone_primary_nameservers_item.t list ->
     labels:string Openapi_runtime.String_map.t ->
-    protection:Schemas_4f044cc1.Zone_protection.t ->
+    protection:Schemas_4f044cc1.Image_protection.t ->
     ?ttl:int64 ->
-    status:Zone_status.t ->
+    status:Primary_zone_status.t ->
     record_count:int ->
-    authoritative_nameservers:Zone_authoritative_nameservers.t ->
-    registrar:Zone_registrar.t ->
-    mode:case ->
+    authoritative_nameservers:Primary_zone_authoritative_nameservers.t ->
+    registrar:Primary_zone_registrar.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
+end
+
+(** @canonical Hetzner_api.Secondary_zone *)
+module Secondary_zone : sig
+  type t = {
+    id : int64;  (** ID of the {{:#tag/zones} Zone}.
+
+Example: [42]. *)
+    name : string;
+        (** Name of the {{:#tag/zones} Zone}.
+
+All names with {{:https://publicsuffix.org/} well-known public suffixes} (e.g. [.de], [.com], [.co.uk]) are supported. Subdomains are not supported.
+
+The name must be in lower case and must not end with a dot. {{:https://en.wikipedia.org/wiki/Internationalized_domain_name} Internationalized domain names} must be transcribed to {{:https://wikipedia.org/wiki/Punycode} Punycode} representation with ACE prefix, e.g. [xn--mnchen-3ya.de] ([münchen.de]).
+
+Example: [example.com]. *)
+    created : Ptime.t option;
+        (** Point in time when the Resource was created (in {{:https://datatracker.ietf.org/doc/html/rfc3339#section-5.6} RFC3339} format).
+
+Example: [2016-01-30T23:55:00Z]. *)
+    primary_nameservers : Primary_zone_primary_nameservers_item.t list option;
+        (** Primary nameservers of the {{:#tag/zones} Zone}.
+
+Only set if {{:#tag/zones} Zone} is in {{:#tag/zones/zone-modes} secondary mode}, otherwise empty.
+
+Example: [[{"address":"198.51.100.1","port":53},{"address":"203.0.113.1","port":53}]]. *)
+    labels : string Openapi_runtime.String_map.t;
+        (** User-defined labels ([key/value] pairs) for the Resource. For more information, see "{{:#description/labels} Labels}".
+
+Example: [{"environment":"prod","example.com/my":"label","just-a-key":""}]. *)
+    protection : Schemas_4f044cc1.Image_protection.t;
+        (** Protection configuration for the Resource. *)
+    ttl : int64;
+        (** Default Time To Live (TTL) of the {{:#tag/zones} Zone}.
+
+Must be in between 60s and 2147483647s.
+
+This TTL is used for {{:#tag/zone-rrsets} RRSets} that do not explicitly define a TTL.
+
+Example: [10800].
+
+Default: [3600]. *)
+    status : Primary_zone_status.t;  (** Status of the {{:#tag/zones} Zone}. *)
+    record_count : int;
+        (** Number of resource records (RR) within the {{:#tag/zones} Zone}. *)
+    authoritative_nameservers : Primary_zone_authoritative_nameservers.t;
+    registrar : Primary_zone_registrar.t;  (** Registrar of the domain. *)
+    mode : string;
+        (** Mode of the {{:#tag/zones} Zone}.
+
+For more information, see {{:#tag/zones/zone-modes} Zone Modes}.
+
+Example: [secondary].
+
+Always ["secondary"]: [make] sets it. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    id:int64 ->
+    name:string ->
+    ?created:Ptime.t ->
+    ?primary_nameservers:Primary_zone_primary_nameservers_item.t list ->
+    labels:string Openapi_runtime.String_map.t ->
+    protection:Schemas_4f044cc1.Image_protection.t ->
+    ?ttl:int64 ->
+    status:Primary_zone_status.t ->
+    record_count:int ->
+    authoritative_nameservers:Primary_zone_authoritative_nameservers.t ->
+    registrar:Primary_zone_registrar.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
+(** @canonical Hetzner_api.Zone *)
+module Zone : sig
+  type t =
+    | Primary of Primary_zone.t  (** [mode = "primary"] *)
+    | Secondary of Secondary_zone.t  (** [mode = "secondary"] *)
+    | Other of Jsont.json
+        (** An object whose [mode] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val id : t -> int64
+  (** The member [id], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+ID of the {{:#tag/zones} Zone}.
+
+Example: [42]. *)
+
+  val name : t -> string
+  (** The member [name], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Name of the {{:#tag/zones} Zone}.
+
+All names with {{:https://publicsuffix.org/} well-known public suffixes} (e.g. [.de], [.com], [.co.uk]) are supported. Subdomains are not supported.
+
+The name must be in lower case and must not end with a dot. {{:https://en.wikipedia.org/wiki/Internationalized_domain_name} Internationalized domain names} must be transcribed to {{:https://wikipedia.org/wiki/Punycode} Punycode} representation with ACE prefix, e.g. [xn--mnchen-3ya.de] ([münchen.de]).
+
+Example: [example.com]. *)
+
+  val created : t -> Ptime.t option
+  (** The member [created], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Point in time when the Resource was created (in {{:https://datatracker.ietf.org/doc/html/rfc3339#section-5.6} RFC3339} format).
+
+Example: [2016-01-30T23:55:00Z]. *)
+
+  val labels : t -> string Openapi_runtime.String_map.t
+  (** The member [labels], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+User-defined labels ([key/value] pairs) for the Resource. For more information, see "{{:#description/labels} Labels}".
+
+Example: [{"environment":"prod","example.com/my":"label","just-a-key":""}]. *)
+
+  val ttl : t -> int64
+  (** The member [ttl], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Default Time To Live (TTL) of the {{:#tag/zones} Zone}.
+
+Must be in between 60s and 2147483647s.
+
+This TTL is used for {{:#tag/zone-rrsets} RRSets} that do not explicitly define a TTL.
+
+Example: [10800]. *)
+
+  val record_count : t -> int
+  (** The member [record_count], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Number of resource records (RR) within the {{:#tag/zones} Zone}. *)
 end

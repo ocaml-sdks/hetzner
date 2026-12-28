@@ -6,11 +6,11 @@ module Action = Schemas_e6743b3c.Action
 module Action_error = Schemas_e6743b3c.Action_error
 module Action_resources_item = Schemas_e6743b3c.Action_resources_item
 module Action_status = Schemas_e6743b3c.Action_status
+module Image_protection = Schemas_4f044cc1.Image_protection
 module Location = Schemas_24e36e53.Location
 module Volume = Schemas_volumes.Volume
 module Volume_assignee = Schemas_volumes.Volume_assignee
 module Volume_status = Schemas_volumes.Volume_status
-module Zone_protection = Schemas_4f044cc1.Zone_protection
 
 module List_status_item = struct
   type t = Available | Creating | Other of string

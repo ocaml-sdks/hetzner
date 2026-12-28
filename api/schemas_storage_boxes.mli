@@ -133,7 +133,7 @@ Example: [42]. *)
         (** Details of the active snapshot plan.
 
 Not available if the [status] is [initializing]. *)
-    protection : Schemas_4f044cc1.Zone_protection.t;
+    protection : Schemas_4f044cc1.Image_protection.t;
         (** Protection configuration for the Resource. *)
     labels : string Openapi_runtime.String_map.t;
         (** User-defined labels ([key/value] pairs) for the Resource. For more information, see "{{:#description/labels} Labels}".
@@ -177,7 +177,7 @@ Example: [2016-01-30T23:55:00Z]. *)
     location:Schemas_24e36e53.Location.t ->
     access_settings:Storage_box_access_settings.t ->
     ?snapshot_plan:Storage_box_snapshot_plan.t ->
-    protection:Schemas_4f044cc1.Zone_protection.t ->
+    protection:Schemas_4f044cc1.Image_protection.t ->
     labels:string Openapi_runtime.String_map.t ->
     status:Storage_box_status.t ->
     ?username:string ->

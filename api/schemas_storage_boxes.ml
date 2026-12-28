@@ -143,7 +143,7 @@ module Storage_box = struct
     location : Schemas_24e36e53.Location.t;
     access_settings : Storage_box_access_settings.t;
     snapshot_plan : Storage_box_snapshot_plan.t option;
-    protection : Schemas_4f044cc1.Zone_protection.t;
+    protection : Schemas_4f044cc1.Image_protection.t;
     labels : string Openapi_runtime.String_map.t;
     status : Storage_box_status.t;
     username : string option;
@@ -205,7 +205,7 @@ module Storage_box = struct
              (Jsont.option Storage_box_snapshot_plan.jsont)
              ~dec_absent:Stdlib.Option.None ~enc:(fun (r : t) ->
                r.snapshot_plan)
-        |> Jsont.Object.mem "protection" Schemas_4f044cc1.Zone_protection.jsont
+        |> Jsont.Object.mem "protection" Schemas_4f044cc1.Image_protection.jsont
              ~enc:(fun (r : t) -> r.protection)
         |> Jsont.Object.mem "labels"
              (Openapi_runtime.lenient Openapi_runtime.String_map.empty

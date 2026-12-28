@@ -134,7 +134,7 @@ module Image = struct
     os_flavor : Image_os_flavor.t;
     os_version : string option;
     rapid_deploy : bool option;
-    protection : Schemas_4f044cc1.Zone_protection.t;
+    protection : Schemas_4f044cc1.Image_protection.t;
     deprecation : Schemas_4a2f4605.Iso_deprecation.t option;
     deleted : string option;
     labels : string Openapi_runtime.String_map.t;
@@ -218,7 +218,7 @@ module Image = struct
         |> Jsont.Object.mem "rapid_deploy" (Jsont.option Jsont.bool)
              ~dec_absent:Stdlib.Option.None ~enc_omit:Stdlib.Option.is_none
              ~enc:(fun (r : t) -> r.rapid_deploy)
-        |> Jsont.Object.mem "protection" Schemas_4f044cc1.Zone_protection.jsont
+        |> Jsont.Object.mem "protection" Schemas_4f044cc1.Image_protection.jsont
              ~enc:(fun (r : t) -> r.protection)
         |> Jsont.Object.mem "deprecation"
              (Jsont.option Schemas_4a2f4605.Iso_deprecation.jsont)

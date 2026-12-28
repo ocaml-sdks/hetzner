@@ -2,13 +2,13 @@
 
 [@@@warning "-30"]
 
-module Zone_protection = struct
+module Image_protection = struct
   type t = { delete : bool }
 
   let jsont =
     Jsont.rec'
       (lazy
-        (Jsont.Object.map ~kind:"Zone_protection" (fun delete -> { delete })
+        (Jsont.Object.map ~kind:"Image_protection" (fun delete -> { delete })
         |> Jsont.Object.mem "delete" (Openapi_runtime.lenient false Jsont.bool)
              ~dec_absent:false ~enc:(fun (r : t) -> r.delete)
         |> Jsont.Object.skip_unknown |> Jsont.Object.finish))

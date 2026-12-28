@@ -50,7 +50,7 @@ module Volume = struct
     location : Schemas_24e36e53.Location.t;
     size : float;
     linux_device : string;
-    protection : Schemas_4f044cc1.Zone_protection.t;
+    protection : Schemas_4f044cc1.Image_protection.t;
     labels : string Openapi_runtime.String_map.t;
     status : Volume_status.t;
     format : string option;
@@ -108,7 +108,7 @@ module Volume = struct
         |> Jsont.Object.mem "linux_device"
              (Openapi_runtime.lenient "" Jsont.string) ~dec_absent:""
              ~enc:(fun (r : t) -> r.linux_device)
-        |> Jsont.Object.mem "protection" Schemas_4f044cc1.Zone_protection.jsont
+        |> Jsont.Object.mem "protection" Schemas_4f044cc1.Image_protection.jsont
              ~enc:(fun (r : t) -> r.protection)
         |> Jsont.Object.mem "labels"
              (Openapi_runtime.lenient Openapi_runtime.String_map.empty

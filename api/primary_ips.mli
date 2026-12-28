@@ -8,13 +8,13 @@ module Action = Schemas_e6743b3c.Action
 module Action_error = Schemas_e6743b3c.Action_error
 module Action_resources_item = Schemas_e6743b3c.Action_resources_item
 module Action_status = Schemas_e6743b3c.Action_status
+module Image_protection = Schemas_4f044cc1.Image_protection
 module Location = Schemas_24e36e53.Location
 module Primary_ip = Schemas_primary_ips.Primary_ip
 module Primary_ip_assignee_type = Schemas_primary_ips.Primary_ip_assignee_type
 module Primary_ip_dns_ptr_item = Schemas_f35ac8c1.Primary_ip_dns_ptr_item
 module Primary_ip_response = Schemas_primary_ips.Primary_ip_response
 module Primary_ip_type = Schemas_primary_ips.Primary_ip_type
-module Zone_protection = Schemas_4f044cc1.Zone_protection
 
 (** Type of the [sort] parameter of {!val-list}. *)
 module List_sort_item : sig

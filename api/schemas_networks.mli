@@ -144,7 +144,7 @@ Example: [[42]]. *)
         (** Array of IDs of {{:#tag/load-balancers} Load Balancers} attached to this {{:#tag/networks} Network}.
 
 Example: [[42]]. *)
-    protection : Schemas_4f044cc1.Zone_protection.t;
+    protection : Schemas_4f044cc1.Image_protection.t;
         (** Protection configuration for the Resource. *)
     labels : string Openapi_runtime.String_map.t;
         (** User-defined labels ([key/value] pairs) for the Resource. For more information, see "{{:#description/labels} Labels}".
@@ -171,7 +171,7 @@ Example: [false]. *)
     routes:Network_routes_item.t list ->
     servers:int64 list ->
     ?load_balancers:int64 list ->
-    protection:Schemas_4f044cc1.Zone_protection.t ->
+    protection:Schemas_4f044cc1.Image_protection.t ->
     labels:string Openapi_runtime.String_map.t ->
     ?created:Ptime.t ->
     expose_routes_to_vswitch:bool ->

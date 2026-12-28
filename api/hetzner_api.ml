@@ -100,7 +100,7 @@ module Firewall_resource_server = Schemas_220f1b71.Firewall_resource_server
 module Firewall_resource = Schemas_220f1b71.Firewall_resource
 module Floating_ip_type = Schemas_floating_ips.Floating_ip_type
 module Primary_ip_dns_ptr_item = Schemas_f35ac8c1.Primary_ip_dns_ptr_item
-module Zone_protection = Schemas_4f044cc1.Zone_protection
+module Image_protection = Schemas_4f044cc1.Image_protection
 module Floating_ip = Schemas_floating_ips.Floating_ip
 module Image_type = Schemas_3ae6fb51.Image_type
 module Image_status = Schemas_3ae6fb51.Image_status
@@ -206,6 +206,9 @@ module Load_balancer_service_health_check_http =
 
 module Load_balancer_service_health_check =
   Schemas_load_balancers.Load_balancer_service_health_check
+
+module Load_balancer_service_tcp =
+  Schemas_load_balancers.Load_balancer_service_tcp
 
 module Load_balancer_service_http_config =
   Schemas_load_balancers.Load_balancer_service_http_config
@@ -329,19 +332,21 @@ module Volume_assignee = Schemas_volumes.Volume_assignee
 module Volume_status = Schemas_volumes.Volume_status
 module Volume = Schemas_volumes.Volume
 
-module Zone_primary_nameservers_item_tsig_algorithm =
-  Schemas_zones.Zone_primary_nameservers_item_tsig_algorithm
+module Primary_zone_primary_nameservers_item_tsig_algorithm =
+  Schemas_zones.Primary_zone_primary_nameservers_item_tsig_algorithm
 
-module Zone_primary_nameservers_item =
-  Schemas_zones.Zone_primary_nameservers_item
+module Primary_zone_primary_nameservers_item =
+  Schemas_zones.Primary_zone_primary_nameservers_item
 
-module Zone_status = Schemas_zones.Zone_status
+module Primary_zone_status = Schemas_zones.Primary_zone_status
 
-module Zone_authoritative_nameservers_delegation_status =
-  Schemas_zones.Zone_authoritative_nameservers_delegation_status
+module Primary_zone_authoritative_nameservers_delegation_status =
+  Schemas_zones.Primary_zone_authoritative_nameservers_delegation_status
 
-module Zone_authoritative_nameservers =
-  Schemas_zones.Zone_authoritative_nameservers
+module Primary_zone_authoritative_nameservers =
+  Schemas_zones.Primary_zone_authoritative_nameservers
 
-module Zone_registrar = Schemas_zones.Zone_registrar
+module Primary_zone_registrar = Schemas_zones.Primary_zone_registrar
+module Primary_zone = Schemas_zones.Primary_zone
+module Secondary_zone = Schemas_zones.Secondary_zone
 module Zone = Schemas_zones.Zone

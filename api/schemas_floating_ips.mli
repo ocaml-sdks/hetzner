@@ -58,7 +58,7 @@ Routing is optimized for this {{:#tag/locations} Location}. *)
         (** Indicates whether the {{:#tag/floating-ips} Floating IP} is blocked.
 
 Example: [false]. *)
-    protection : Schemas_4f044cc1.Zone_protection.t;
+    protection : Schemas_4f044cc1.Image_protection.t;
         (** Protection configuration for the Resource. *)
     labels : string Openapi_runtime.String_map.t;
         (** User-defined labels ([key/value] pairs) for the Resource. For more information, see "{{:#description/labels} Labels}".
@@ -83,7 +83,7 @@ Example: [2016-01-30T23:55:00Z]. *)
     dns_ptr:Schemas_f35ac8c1.Primary_ip_dns_ptr_item.t list ->
     home_location:Schemas_24e36e53.Location.t ->
     blocked:bool ->
-    protection:Schemas_4f044cc1.Zone_protection.t ->
+    protection:Schemas_4f044cc1.Image_protection.t ->
     labels:string Openapi_runtime.String_map.t ->
     ?created:Ptime.t ->
     unit ->

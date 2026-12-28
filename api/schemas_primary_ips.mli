@@ -74,7 +74,7 @@ Example: [false]. *)
 Example: [2001:db8::/64]. *)
     dns_ptr : Schemas_f35ac8c1.Primary_ip_dns_ptr_item.t list;
         (** List of reverse DNS records. *)
-    protection : Schemas_4f044cc1.Zone_protection.t;
+    protection : Schemas_4f044cc1.Image_protection.t;
         (** Protection configuration for the Resource. *)
     type_ : Primary_ip_type.t;
         (** {{:#tag/primary-ips} Primary IP} type.
@@ -114,7 +114,7 @@ Example: [17]. *)
     location:Schemas_24e36e53.Location.t ->
     ip:string ->
     dns_ptr:Schemas_f35ac8c1.Primary_ip_dns_ptr_item.t list ->
-    protection:Schemas_4f044cc1.Zone_protection.t ->
+    protection:Schemas_4f044cc1.Image_protection.t ->
     type_:Primary_ip_type.t ->
     ?auto_delete:bool ->
     assignee_type:Primary_ip_assignee_type.t ->

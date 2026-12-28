@@ -214,6 +214,41 @@ Example: [3]. *)
   (** A {!type-t}, from its fields. *)
 end
 
+(** @canonical Hetzner_api.Load_balancer_service_tcp *)
+module Load_balancer_service_tcp : sig
+  type t = {
+    protocol : string;  (** Example: [tcp].
+
+Always ["tcp"]: [make] sets it. *)
+    listen_port : int;
+        (** Port the Load Balancer listens on.
+
+Example: [443]. *)
+    destination_port : int;
+        (** Port the Load Balancer will balance to.
+
+Example: [80]. *)
+    proxyprotocol : bool;
+        (** Is Proxyprotocol enabled or not.
+
+Example: [false]. *)
+    health_check : Load_balancer_service_health_check.t;
+        (** Service health check. *)
+  }
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val make :
+    listen_port:int ->
+    destination_port:int ->
+    proxyprotocol:bool ->
+    health_check:Load_balancer_service_health_check.t ->
+    unit ->
+    t
+  (** A {!type-t}, from its fields. *)
+end
+
 (** Configuration option for protocol http.
 
 @canonical Hetzner_api.Load_balancer_service_http_config *)
@@ -258,11 +293,27 @@ Default: [false]. *)
   (** A {!type-t}, from its fields. *)
 end
 
-(** LoadBalancerServiceHTTPProtocol
-
-@canonical Hetzner_api.Load_balancer_service_http_protocol *)
+(** @canonical Hetzner_api.Load_balancer_service_http_protocol *)
 module Load_balancer_service_http_protocol : sig
   type t = {
+    protocol : string;
+        (** Example: [http].
+
+Always ["http"]: [make] sets it. *)
+    listen_port : int;
+        (** Port the Load Balancer listens on.
+
+Example: [443]. *)
+    destination_port : int;
+        (** Port the Load Balancer will balance to.
+
+Example: [80]. *)
+    proxyprotocol : bool;
+        (** Is Proxyprotocol enabled or not.
+
+Example: [false]. *)
+    health_check : Load_balancer_service_health_check.t;
+        (** Service health check. *)
     http : Load_balancer_service_http_config.t;
         (** Configuration option for protocol http. *)
   }
@@ -270,7 +321,14 @@ module Load_balancer_service_http_protocol : sig
   val jsont : t Jsont.t
   (** JSON codec. *)
 
-  val make : http:Load_balancer_service_http_config.t -> unit -> t
+  val make :
+    listen_port:int ->
+    destination_port:int ->
+    proxyprotocol:bool ->
+    health_check:Load_balancer_service_health_check.t ->
+    http:Load_balancer_service_http_config.t ->
+    unit ->
+    t
   (** A {!type-t}, from its fields. *)
 end
 
@@ -330,35 +388,13 @@ Default: [false]. *)
   (** A {!type-t}, from its fields. *)
 end
 
-(** LoadBalancerServiceHTTPSProtocol
-
-@canonical Hetzner_api.Load_balancer_service_https_protocol *)
+(** @canonical Hetzner_api.Load_balancer_service_https_protocol *)
 module Load_balancer_service_https_protocol : sig
   type t = {
-    http : Load_balancer_service_https_config.t;
-        (** Configuration option for protocol https. *)
-  }
+    protocol : string;
+        (** Example: [https].
 
-  val jsont : t Jsont.t
-  (** JSON codec. *)
-
-  val make : http:Load_balancer_service_https_config.t -> unit -> t
-  (** A {!type-t}, from its fields. *)
-end
-
-(** Type of the [services] member of {!Hetzner_api.Load_balancer.t}.
-
-@canonical Hetzner_api.Load_balancer_service *)
-module Load_balancer_service : sig
-  type case =
-    | Tcp
-    | Http of Load_balancer_service_http_protocol.t
-    | Https of Load_balancer_service_https_protocol.t
-    | Other of Jsont.json
-        (** A [protocol] that was not known when these bindings were generated: the
-            object's members other than the common ones, [protocol] included. *)
-
-  type t = {
+Always ["https"]: [make] sets it. *)
     listen_port : int;
         (** Port the Load Balancer listens on.
 
@@ -373,7 +409,8 @@ Example: [80]. *)
 Example: [false]. *)
     health_check : Load_balancer_service_health_check.t;
         (** Service health check. *)
-    protocol : case;  (** The member [protocol] selects the case. *)
+    http : Load_balancer_service_https_config.t;
+        (** Configuration option for protocol https. *)
   }
 
   val jsont : t Jsont.t
@@ -384,10 +421,53 @@ Example: [false]. *)
     destination_port:int ->
     proxyprotocol:bool ->
     health_check:Load_balancer_service_health_check.t ->
-    protocol:case ->
+    http:Load_balancer_service_https_config.t ->
     unit ->
     t
   (** A {!type-t}, from its fields. *)
+end
+
+(** Type of the [services] member of {!Hetzner_api.Load_balancer.t}.
+
+@canonical Hetzner_api.Load_balancer_service *)
+module Load_balancer_service : sig
+  type t =
+    | Tcp of Load_balancer_service_tcp.t  (** [protocol = "tcp"] *)
+    | Http of Load_balancer_service_http_protocol.t  (** [protocol = "http"] *)
+    | Https of Load_balancer_service_https_protocol.t
+        (** [protocol = "https"] *)
+    | Other of Jsont.json
+        (** An object whose [protocol] was not known when these bindings were
+            generated, whole. *)
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+
+  val listen_port : t -> int
+  (** The member [listen_port], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Port the Load Balancer listens on.
+
+Example: [443]. *)
+
+  val destination_port : t -> int
+  (** The member [destination_port], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Port the Load Balancer will balance to.
+
+Example: [80]. *)
+
+  val proxyprotocol : t -> bool
+  (** The member [proxyprotocol], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Is Proxyprotocol enabled or not.
+
+Example: [false]. *)
+
+  val health_check : t -> Load_balancer_service_health_check.t
+  (** The member [health_check], which every alternative has. For [Other j], it is decoded from [j]: raises [Jsont.Error] if it cannot be.
+
+Service health check. *)
 end
 
 (** Server where the traffic should be routed to. Only present for target type "server".
@@ -485,11 +565,13 @@ Example: [503]. *)
   (** A {!type-t}, from its fields. *)
 end
 
-(** LoadBalancerTargetTypeServer
-
-@canonical Hetzner_api.Load_balancer_target_type_server *)
+(** @canonical Hetzner_api.Load_balancer_target_type_server *)
 module Load_balancer_target_type_server : sig
   type t = {
+    type_ : string;
+        (** Example: [server].
+
+Always ["server"]: [make] sets it. *)
     server : Load_balancer_target_server.t;
         (** Server where the traffic should be routed to. Only present for target type "server". *)
     health_status : Load_balancer_target_target_health_status_item.t list;
@@ -544,11 +626,13 @@ Default: [false]. *)
   (** A {!type-t}, from its fields. *)
 end
 
-(** LoadBalancerTargetTypeLabelSelector
-
-@canonical Hetzner_api.Load_balancer_target_type_label_selector *)
+(** @canonical Hetzner_api.Load_balancer_target_type_label_selector *)
 module Load_balancer_target_type_label_selector : sig
   type t = {
+    type_ : string;
+        (** Example: [label_selector].
+
+Always ["label_selector"]: [make] sets it. *)
     label_selector : Schemas_08106ff9.Load_balancer_target_label_selector.t;
         (** Label selector used to determine targets. Only present for target type "label_selector". *)
     targets : Load_balancer_target_target.t list;
@@ -571,11 +655,12 @@ Default: [false]. *)
   (** A {!type-t}, from its fields. *)
 end
 
-(** LoadBalancerTargetTypeIP
-
-@canonical Hetzner_api.Load_balancer_target_type_ip *)
+(** @canonical Hetzner_api.Load_balancer_target_type_ip *)
 module Load_balancer_target_type_ip : sig
   type t = {
+    type_ : string;  (** Example: [ip].
+
+Always ["ip"]: [make] sets it. *)
     ip : Schemas_08106ff9.Load_balancer_target_ip.t;
         (** IP target where the traffic should be routed to. It is only possible to use the (Public or vSwitch) IPs of Hetzner Online Root Servers belonging to the project owner. IPs belonging to other users are blocked. Additionally IPs belonging to services provided by Hetzner Cloud (Servers, Load Balancers, ...) are blocked as well. Only present for target type [ip]. *)
     health_status : Load_balancer_target_target_health_status_item.t list;
@@ -597,21 +682,17 @@ end
 
 @canonical Hetzner_api.Load_balancer_target *)
 module Load_balancer_target : sig
-  type case =
-    | Server of Load_balancer_target_type_server.t
+  type t =
+    | Server of Load_balancer_target_type_server.t  (** [type = "server"] *)
     | Label_selector of Load_balancer_target_type_label_selector.t
-    | Ip of Load_balancer_target_type_ip.t
+        (** [type = "label_selector"] *)
+    | Ip of Load_balancer_target_type_ip.t  (** [type = "ip"] *)
     | Other of Jsont.json
-        (** A [type] that was not known when these bindings were generated: the
-            object's members other than the common ones, [type] included. *)
-
-  type t = { type_ : case  (** The member [type] selects the case. *) }
+        (** An object whose [type] was not known when these bindings were
+            generated, whole. *)
 
   val jsont : t Jsont.t
   (** JSON codec. *)
-
-  val make : type_:case -> unit -> t
-  (** A {!type-t}, from its fields. *)
 end
 
 (** Type of the algorithm.
@@ -664,7 +745,7 @@ Example: [my-resource]. *)
         (** Private networks information. *)
     location : Schemas_24e36e53.Location.t;
     load_balancer_type : Schemas_00082825.Load_balancer_type.t;
-    protection : Schemas_4f044cc1.Zone_protection.t;
+    protection : Schemas_4f044cc1.Image_protection.t;
         (** Protection configuration for the Resource. *)
     labels : string Openapi_runtime.String_map.t;
         (** User-defined labels ([key/value] pairs) for the Resource. For more information, see "{{:#description/labels} Labels}".
@@ -700,7 +781,7 @@ Example: [10000]. *)
     private_net:Load_balancer_private_net_item.t list ->
     location:Schemas_24e36e53.Location.t ->
     load_balancer_type:Schemas_00082825.Load_balancer_type.t ->
-    protection:Schemas_4f044cc1.Zone_protection.t ->
+    protection:Schemas_4f044cc1.Image_protection.t ->
     labels:string Openapi_runtime.String_map.t ->
     ?created:Ptime.t ->
     services:Load_balancer_service.t list ->

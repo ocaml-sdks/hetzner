@@ -26,7 +26,7 @@ module Floating_ip = struct
     dns_ptr : Schemas_f35ac8c1.Primary_ip_dns_ptr_item.t list;
     home_location : Schemas_24e36e53.Location.t;
     blocked : bool;
-    protection : Schemas_4f044cc1.Zone_protection.t;
+    protection : Schemas_4f044cc1.Image_protection.t;
     labels : string Openapi_runtime.String_map.t;
     created : Ptime.t option;
   }
@@ -85,7 +85,7 @@ module Floating_ip = struct
              ~enc:(fun (r : t) -> r.home_location)
         |> Jsont.Object.mem "blocked" (Openapi_runtime.lenient false Jsont.bool)
              ~dec_absent:false ~enc:(fun (r : t) -> r.blocked)
-        |> Jsont.Object.mem "protection" Schemas_4f044cc1.Zone_protection.jsont
+        |> Jsont.Object.mem "protection" Schemas_4f044cc1.Image_protection.jsont
              ~enc:(fun (r : t) -> r.protection)
         |> Jsont.Object.mem "labels"
              (Openapi_runtime.lenient Openapi_runtime.String_map.empty
