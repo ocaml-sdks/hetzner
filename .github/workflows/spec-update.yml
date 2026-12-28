@@ -18,7 +18,7 @@ permissions:
 jobs:
   update:
     # The pins are ci.yml's.
-    uses: ocaml-sdks/openapi-gen/.github/workflows/sdk-spec-update.yml@e70640348be25697a68b23b1711e8823be4aa620
+    uses: ocaml-sdks/openapi-gen/.github/workflows/sdk-spec-update.yml@853112bf5be9bc6470f14907f88fcf8b40574f59
     with:
       openapi-gen: git+https://github.com/ocaml-sdks/openapi-gen.git#e70640348be25697a68b23b1711e8823be4aa620
       navette: git+https://github.com/ocaml-sdks/navette.git#d46cc048e2d8cc9460f99e288507e29528568437
