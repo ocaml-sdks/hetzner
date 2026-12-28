@@ -1,9 +1,9 @@
 (* Hetzner's two specifications, made one that openapi-gen generates a
    library from:
 
-   - merged: the Cloud API's (api.hetzner.cloud) and the Hetzner API's
-     (api.hetzner.com, Storage Boxes and inference tokens), whose
-     operations carry their own server;
+   - merged by openapi-gen's Merge: the Cloud API's (api.hetzner.cloud)
+     and the Hetzner API's (api.hetzner.com, Storage Boxes and inference
+     tokens), whose operations carry their own server;
    - with shared schemas: Hetzner's specifications define almost every
      schema inline, so that a server from [list] and one from [get] would
      be types of their own. A schema that comes back in several places
@@ -386,68 +386,12 @@ let declare_path_parameters spec =
       | j -> j)
   | _ -> spec
 
-(* The operations of [spec], each with the specification's server. *)
-let with_servers spec =
-  let servers = Option.value (member "servers" spec) ~default:(`List []) in
-  match member "paths" spec with
-  | Some (`Assoc paths) ->
-      `Assoc
-        (List.map
-           (fun (p, item) ->
-             match item with
-             | `Assoc ops ->
-                 ( p,
-                   `Assoc
-                     (List.map
-                        (fun (m, op) ->
-                          match op with
-                          | `Assoc o ->
-                              (m, `Assoc (o @ [ ("servers", servers) ]))
-                          | _ -> (m, op))
-                        ops) )
-             | _ -> (p, item))
-           paths)
-  | _ -> `Assoc []
+(* [merge cloud hetzner]: Cloud's specification, with the Hetzner API's
+   operations, each with its server, components and tags. *)
+let merge cloud hetzner =
+  Openapi_gen.Merge.specs [ ("cloud.json", cloud); ("hetzner.json", hetzner) ]
 
 let assoc k j = match member k j with Some (`Assoc l) -> l | _ -> []
-
-(* [merge cloud hetzner]: Cloud's specification, with the Hetzner API's
-   operations (each with its server), components and tags added. *)
-let merge cloud hetzner =
-  let replace_member k v = function
-    | `Assoc kv ->
-        `Assoc
-          (List.map (fun (k', v') -> if k' = k then (k', v) else (k', v')) kv)
-    | j -> j
-  in
-  let components =
-    `Assoc
-      [
-        ( "schemas",
-          `Assoc
-            (assoc "schemas"
-               (Option.value (member "components" cloud) ~default:`Null)
-            @ assoc "schemas"
-                (Option.value (member "components" hetzner) ~default:`Null)) );
-        ( "securitySchemes",
-          `Assoc
-            (assoc "securitySchemes"
-               (Option.value (member "components" cloud) ~default:`Null)) );
-      ]
-  in
-  let tags =
-    match (member "tags" cloud, member "tags" hetzner) with
-    | Some (`List a), Some (`List b) -> `List (a @ b)
-    | Some t, _ -> t
-    | None, t -> Option.value t ~default:(`List [])
-  in
-  cloud
-  |> replace_member "paths"
-       (`Assoc
-          (assoc "paths" cloud
-          @ match with_servers hetzner with `Assoc l -> l | _ -> []))
-  |> replace_member "components" components
-  |> replace_member "tags" tags
 
 (* The specification to generate from. *)
 let run ~cloud ~hetzner =
