@@ -16,6 +16,13 @@ for v in lwt eio async; do
   python3 checks/local/server.py "$PORT" > "$TMP/server.log" 2>&1 &
   SERVER=$!
   sleep 1
+  # A stand-in that could not start, such as when another holds the
+  # port, has exited: the checks would reach that other one.
+  if ! kill -0 "$SERVER" 2>/dev/null; then
+    echo "the stand-in did not start: is port $PORT taken?" >&2
+    cat "$TMP/server.log" >&2
+    exit 1
+  fi
   echo "== $v"
   ./_build/default/checks/local/check_$v.exe > "$TMP/$v.txt"
   cat "$TMP/$v.txt"
