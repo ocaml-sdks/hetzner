@@ -17,6 +17,39 @@ module Storage_box_type_prices_item_price_hourly =
 module Storage_box_type_prices_item_price_monthly =
   Schemas_ddcb8bc1.Storage_box_type_prices_item_price_monthly
 
+(** Type of the [sort] parameter of {!val-list}. *)
+module List_sort_item : sig
+  type t =
+    | Id
+    | Id_asc
+    | Id_desc
+    | Name
+    | Name_asc
+    | Name_desc
+    | Max_connections
+    | Max_connections_asc
+    | Max_connections_desc
+    | Max_services
+    | Max_services_asc
+    | Max_services_desc
+    | Max_targets
+    | Max_targets_asc
+    | Max_targets_desc
+    | Max_assigned_certificates
+    | Max_assigned_certificates_asc
+    | Max_assigned_certificates_desc
+    | Other of string
+        (** A value that was not known when these bindings were generated. *)
+
+  val to_string : t -> string
+  (** The JSON (and query string) representation. *)
+
+  val of_string : string -> t
+
+  val jsont : t Jsont.t
+  (** JSON codec. *)
+end
+
 (** Response of {!val-get}. *)
 module Get_response : sig
   type t = { load_balancer_type : Load_balancer_type.t }
@@ -33,6 +66,7 @@ end
     Each function returns an operation, which a runner sends. *)
 
 val list :
+  ?sort:List_sort_item.t list ->
   ?name:string ->
   ?page:int ->
   ?per_page:int ->
@@ -43,6 +77,10 @@ val list :
 Gets all Load Balancer type objects.
 
 {b Request:} [GET /load_balancer_types]
+
+@param sort Sort resources by field and direction. May be used multiple times.
+
+For more information, see "{{:#description/sorting} Sorting}".
 
 @param name Filter resources by their name.
 

@@ -201,6 +201,7 @@ module Update_response = Get_response
 val list :
   ?name:string ->
   ?label_selector:string ->
+  ?ip:string ->
   ?sort:List_sort_item.t list ->
   ?page:int ->
   ?per_page:int ->
@@ -221,6 +222,8 @@ The response will only contain the resources matching exactly the specified name
 @param label_selector Filter resources by labels.
 
 The response will only contain resources matching the label selector. For more information, see "{{:#description/label-selector} Label Selector}".
+
+@param ip Filter results by IP address.
 
 @param sort Sort resources by field and direction. May be used multiple times.
 
